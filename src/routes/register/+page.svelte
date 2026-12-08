@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import AuthShell from '#lib/components/AuthShell.svelte';
 	import CodeInput from '#lib/components/CodeInput.svelte';
+	import PasswordInput from '#lib/components/PasswordInput.svelte';
 	import { isAlumniEmail } from '#lib/emails.ts';
 	import type { PageProps } from './$types';
 
@@ -95,22 +96,18 @@
 					required
 				/>
 			</div>
-			<input
-				class="input"
-				type="password"
+			<PasswordInput
 				name="password"
 				placeholder="Password (8+ characters)"
 				autocomplete="new-password"
-				minlength="8"
+				minlength={8}
 				required
 			/>
-			<input
-				class="input"
-				type="password"
+			<PasswordInput
 				name="passwordRepeat"
 				placeholder="Repeat password"
 				autocomplete="new-password"
-				minlength="8"
+				minlength={8}
 				required
 			/>
 			{#if form?.error}<p class="error-box">{form.error}</p>{/if}

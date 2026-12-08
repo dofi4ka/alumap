@@ -3,6 +3,7 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import AuthShell from '#lib/components/AuthShell.svelte';
+	import PasswordInput from '#lib/components/PasswordInput.svelte';
 	import { getRawInitData } from '#lib/telegram/miniapp.ts';
 	import type { PageProps } from './$types';
 
@@ -52,7 +53,7 @@
 		}}
 	>
 		<input class="input" type="email" name="email" placeholder="Main email" autocomplete="email" value={form?.email ?? ''} required />
-		<input class="input" type="password" name="password" placeholder="Password" autocomplete="current-password" required />
+		<PasswordInput name="password" placeholder="Password" autocomplete="current-password" required />
 		{#if form?.error}<p class="error-box">{form.error}</p>{/if}
 		<button class="btn-primary w-full" disabled={pending}>Log in</button>
 	</form>
