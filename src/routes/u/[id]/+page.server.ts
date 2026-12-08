@@ -1,5 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { and, asc, desc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { z } from 'zod';
 import { approveUser, setBanned } from '#lib/server/admin.ts';
 import { checkPassword, hashPassword } from '#lib/server/auth.ts';
 import { isAlumniEmail } from '#lib/emails.ts';
@@ -18,7 +19,22 @@ import {
 } from '#lib/server/db/index.ts';
 import { badgeProgress, giveBadge, removeBadge } from '#lib/server/badges.ts';
 import { sendVerificationCode } from '#lib/server/email.ts';
-import { DAY, int, isDate, location, oneOf, str, yearMonth } from '#lib/server/forms.ts';
+import {
+	checkbox,
+	city,
+	day,
+	email,
+	httpUrl,
+	integer,
+	list,
+	oneOf,
+	optionalCity,
+	parseForm,
+	required,
+	text,
+	value,
+	yearMonth
+} from '#lib/server/validation.ts';
 import { employmentTypes, locationTypes } from '#lib/format.ts';
 import { effectiveLocation, homeLocation, temporaryLocation } from '#lib/server/geo.ts';
 import { deleteImage, saveImage } from '#lib/server/images.ts';
@@ -29,7 +45,7 @@ import {
 	updateHomeLocation
 } from '#lib/server/locations.ts';
 import { isValidGraduationYear, iuStatus, maxGraduationYear } from '#lib/iu-status.ts';
-import { faviconUrl, normalizeUrl } from '#lib/socials.ts';
+import { faviconUrl } from '#lib/socials.ts';
 import { createLinkToken, getBotUsername } from '#lib/server/telegram.ts';
 import {
 	deleteUserCode,
@@ -38,6 +54,63 @@ import {
 	verifyUserCode
 } from '#lib/server/user-codes.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
+
+const profileForm = z.object({
+	firstName: required(60, 'Name is required'),
+	lastName: required(60, 'Name is required'),
+	birthday: text(10).refine((v) => v === null || day.test(v), 'Invalid birthday'),
+	graduationYear: integer.refine(
+		(v) => v === null || isValidGraduationYear(v),
+		`Graduation year must be between 2014 and ${maxGraduationYear()}`
+	),
+	headline: text(120)
+});
+
+const socialsForm = z.object({
+	social: list(httpUrl(300))
+		.transform((urls) => [...new Set(urls.filter((u): u is string => u !== null))])
+		.refine((urls) => urls.length <= 10, 'You can add up to 10 links')
+});
+
+const experienceForm = z.object({
+	id: integer,
+	title: required(100, 'Title, organization and start year are required'),
+	organization: required(100, 'Title, organization and start year are required'),
+	location: text(100),
+	locationType: oneOf(Object.keys(locationTypes) as (keyof typeof locationTypes)[]),
+	employmentType: oneOf(Object.keys(employmentTypes) as (keyof typeof employmentTypes)[]),
+	startYear: integer,
+	startMonth: integer,
+	endYear: integer,
+	endMonth: integer,
+	current: checkbox,
+	description: text(3000)
+});
+
+const referralForm = z.object({
+	id: integer,
+	company: required(80, 'Enter a company and a valid http(s) link'),
+	kind: oneOf(['link', 'manual'], 'link'),
+	url: httpUrl(500, 'Enter a company and a valid http(s) link').refine(
+		(v): v is string => v !== null,
+		'Enter a company and a valid http(s) link'
+	)
+});
+
+const emailForm = z
+	.object({ email })
+	.refine(
+		(v) => !isAlumniEmail(v.email),
+		'Use a personal email here. Your Innopolis email is verified separately.'
+	);
+
+const passwordForm = z
+	.object({
+		currentPassword: z.string().default(''),
+		newPassword: z.string().min(8, 'New password must be at least 8 characters'),
+		newPasswordRepeat: z.string().default('')
+	})
+	.refine((v) => v.newPassword === v.newPasswordRepeat, "New passwords don't match");
 
 /** All badges, earned first (gold first), each with the user's progress where it is countable. */
 async function userBadgeList(userId: number) {
@@ -209,27 +282,6 @@ const update = async (id: number, values: Partial<User>) => {
 	await db.update(users).set(values).where(eq(users.id, id));
 };
 
-/** Validates social links: http(s), no duplicates, at most 10. */
-function parseSocialLinks(fd: FormData): { urls: string[]; error?: string } {
-	const urls: string[] = [];
-	for (const raw of fd.getAll('social')) {
-		if (typeof raw !== 'string' || !raw.trim()) continue;
-		if (urls.length >= 10) return { urls, error: 'You can add up to 10 links' };
-		const url = normalizeUrl(raw.trim())!;
-		if (url.length > 300) return { urls, error: 'A link is too long' };
-		let parsed: URL;
-		try {
-			parsed = new URL(url);
-		} catch {
-			return { urls, error: `"${raw}" is not a valid link` };
-		}
-		if (!/^https?:$/.test(parsed.protocol))
-			return { urls, error: 'Only http(s) links are supported' };
-		if (!urls.includes(url)) urls.push(url);
-	}
-	return { urls };
-}
-
 async function replaceSocialLinks(userId: number, urls: string[]) {
 	await db.transaction(async (tx) => {
 		await tx.delete(socialLinks).where(eq(socialLinks.userId, userId));
@@ -237,56 +289,35 @@ async function replaceSocialLinks(userId: number, urls: string[]) {
 	});
 }
 
-const referralUrl = (raw: string | null) => {
-	if (!raw) return null;
-	const url = normalizeUrl(raw);
-	if (!url || url.length > 500) return null;
-	try {
-		const parsed = new URL(url);
-		return /^https?:$/.test(parsed.protocol) ? url : null;
-	} catch {
-		return null;
-	}
-};
-
 export const actions: Actions = {
 	basic: async (event) => {
 		const target = await editable(event);
 		const fd = await event.request.formData();
-		const firstName = str(fd, 'firstName', 60);
-		const lastName = str(fd, 'lastName', 60);
-		const birthday = str(fd, 'birthday', 10);
-		if (!firstName || !lastName) return fail(400, { error: 'Name is required' });
-		if (!isDate(birthday, DAY)) return fail(400, { error: 'Invalid birthday' });
-
-		let graduationYear = target.graduationYear;
+		const parsed = parseForm(fd, profileForm);
+		if (!parsed.ok) return fail(400, { error: parsed.error });
+		const { firstName, lastName, birthday, headline } = parsed.data;
 		// IU alumni can change their year; IU friends stay friends (unless an admin decides otherwise)
-		if (target.ssoEmail || event.locals.user!.isAdmin) {
-			graduationYear = int(fd, 'graduationYear');
-			if (graduationYear !== null && !isValidGraduationYear(graduationYear))
-				return fail(400, { error: `Graduation year must be between 2014 and ${maxGraduationYear()}` });
-		}
+		const graduationYear =
+			target.ssoEmail || event.locals.user!.isAdmin
+				? parsed.data.graduationYear
+				: target.graduationYear;
 
-		const socialsEdited = fd.get('socialsEdited') === '1';
-		const socials = socialsEdited ? parseSocialLinks(fd) : null;
-		if (socials?.error) return fail(400, { error: socials.error });
+		const socials = fd.get('socialsEdited') === '1' ? parseForm(fd, socialsForm) : null;
+		if (socials && !socials.ok) return fail(400, { error: socials.error });
 
-		const loc = location(fd);
-		const city = loc ? { name: loc.locationName, lat: loc.locationLat, lng: loc.locationLng } : null;
-		await update(target.id, {
-			firstName,
-			lastName,
-			graduationYear,
-			birthday,
-			headline: str(fd, 'headline', 120)
-		});
-		if (socials) await replaceSocialLinks(target.id, socials.urls);
-		await updateHomeLocation({ ...target, firstName, lastName }, city);
+		const loc = parseForm(fd, optionalCity);
+		if (!loc.ok) return fail(400, { error: loc.error });
+
+		await update(target.id, { firstName, lastName, graduationYear, birthday, headline });
+		if (socials?.ok) await replaceSocialLinks(target.id, socials.data.social);
+		await updateHomeLocation({ ...target, firstName, lastName }, loc.data);
 	},
 
 	about: async (event) => {
 		const target = await editable(event);
-		await update(target.id, { bio: str(await event.request.formData(), 'bio', 3000) });
+		const parsed = parseForm(await event.request.formData(), z.object({ bio: text(3000) }));
+		if (!parsed.ok) return fail(400, { error: parsed.error });
+		await update(target.id, { bio: parsed.data.bio });
 	},
 
 	avatar: async (event) => {
@@ -310,27 +341,22 @@ export const actions: Actions = {
 
 	saveExperience: async (event) => {
 		const target = await editable(event);
-		const fd = await event.request.formData();
-		const id = int(fd, 'id');
-		const values = {
-			title: str(fd, 'title', 100),
-			organization: str(fd, 'organization', 100),
-			location: str(fd, 'location', 100),
-			locationType: oneOf(fd, 'locationType', Object.keys(locationTypes) as (keyof typeof locationTypes)[]),
-			employmentType: oneOf(fd, 'employmentType', Object.keys(employmentTypes) as (keyof typeof employmentTypes)[]),
-			startDate: yearMonth(fd, 'start'),
-			endDate: fd.get('current') === 'on' ? null : yearMonth(fd, 'end'),
-			description: str(fd, 'description', 3000)
-		};
-		if (!values.title || !values.organization || !values.startDate)
-			return fail(400, { error: 'Title, organization and start year are required' });
-		if (fd.get('current') !== 'on' && !values.endDate)
+		const parsed = parseForm(await event.request.formData(), experienceForm);
+		if (!parsed.ok) return fail(400, { error: parsed.error });
+		const { id, title, organization, location, locationType, employmentType, description } =
+			parsed.data;
+		const startDate = yearMonth(parsed.data.startYear, parsed.data.startMonth);
+		const endDate = parsed.data.current
+			? null
+			: yearMonth(parsed.data.endYear, parsed.data.endMonth);
+		if (!startDate) return fail(400, { error: 'Title, organization and start year are required' });
+		if (!parsed.data.current && !endDate)
 			return fail(400, { error: 'Choose the end year or mark the role as current' });
 		// year-only dates span the whole year
-		if (values.endDate && values.endDate.padEnd(7, '-12') < values.startDate.padEnd(7, '-01'))
+		if (endDate && endDate.padEnd(7, '-12') < startDate.padEnd(7, '-01'))
 			return fail(400, { error: 'End date is before start date' });
 
-		const row = { ...values, title: values.title, organization: values.organization, startDate: values.startDate };
+		const row = { title, organization, location, locationType, employmentType, startDate, endDate, description };
 		if (id) {
 			await db
 				.update(experiences)
@@ -343,13 +369,13 @@ export const actions: Actions = {
 
 	deleteExperience: async (event) => {
 		const target = await editable(event);
-		const id = int(await event.request.formData(), 'id');
+		const id = value(await event.request.formData(), 'id', integer);
 		if (id) await db.delete(experiences).where(and(eq(experiences.id, id), eq(experiences.userId, target.id)));
 	},
 
 	addSkill: async (event) => {
 		const target = await editable(event);
-		const name = str(await event.request.formData(), 'name', 40);
+		const name = value(await event.request.formData(), 'name', required(40, 'Name is required'));
 		if (!name) return;
 		const count = await db.$count(skills, eq(skills.userId, target.id));
 		if (count >= 50) return fail(400, { error: 'Too many skills' });
@@ -358,18 +384,15 @@ export const actions: Actions = {
 
 	removeSkill: async (event) => {
 		const target = await editable(event);
-		const name = str(await event.request.formData(), 'name', 40);
+		const name = value(await event.request.formData(), 'name', required(40, 'Name is required'));
 		if (name) await db.delete(skills).where(and(eq(skills.userId, target.id), eq(skills.name, name)));
 	},
 
 	saveReferral: async (event) => {
 		const target = await editable(event);
-		const fd = await event.request.formData();
-		const id = int(fd, 'id');
-		const company = str(fd, 'company', 80);
-		const kind = oneOf(fd, 'kind', ['link', 'manual'] as const) ?? 'link';
-		const url = referralUrl(str(fd, 'url', 500));
-		if (!company || !url) return fail(400, { error: 'Enter a company and a valid http(s) link' });
+		const parsed = parseForm(await event.request.formData(), referralForm);
+		if (!parsed.ok) return fail(400, { error: parsed.error });
+		const { id, company, kind, url } = parsed.data;
 		if (id) {
 			await db
 				.update(referrals)
@@ -384,7 +407,7 @@ export const actions: Actions = {
 
 	deleteReferral: async (event) => {
 		const target = await editable(event);
-		const id = int(await event.request.formData(), 'id');
+		const id = value(await event.request.formData(), 'id', integer);
 		if (id) {
 			await db.delete(referrals).where(and(eq(referrals.id, id), eq(referrals.userId, target.id)));
 		}
@@ -392,7 +415,7 @@ export const actions: Actions = {
 
 	/** Reveals one referral link to a visitor and records the unique copy. */
 	copyReferral: async (event) => {
-		const id = int(await event.request.formData(), 'id');
+		const id = value(await event.request.formData(), 'id', integer);
 		if (!id) return fail(400, { error: 'Missing referral' });
 		const referral = (await db.select().from(referrals).where(eq(referrals.id, id)))[0];
 		if (!referral) return fail(404, { error: 'This referral no longer exists' });
@@ -410,14 +433,9 @@ export const actions: Actions = {
 	temporaryLocation: async (event) => {
 		const target = await editable(event);
 		const fd = await event.request.formData();
-		const loc = location(fd);
-		if (!loc) return fail(400, { error: 'Pick a city from the list' });
-		const duration = str(fd, 'duration', 10) ?? '';
-		const result = await setTemporaryLocation(
-			target.id,
-			{ name: loc.locationName, lat: loc.locationLat, lng: loc.locationLng },
-			duration
-		);
+		const loc = parseForm(fd, city);
+		if (!loc.ok) return fail(400, { error: loc.error });
+		const result = await setTemporaryLocation(target.id, loc.data, value(fd, 'duration', text(10)) ?? '');
 		if (!result.ok) return fail(400, { error: result.error });
 	},
 
@@ -428,17 +446,17 @@ export const actions: Actions = {
 
 	addFollowCity: async (event) => {
 		const me = await selfOnly(event);
-		const loc = location(await event.request.formData());
-		if (!loc) return fail(400, { error: 'Pick a city from the list' });
+		const loc = parseForm(await event.request.formData(), city);
+		if (!loc.ok) return fail(400, { error: loc.error });
 		const count = await db.$count(followedCities, eq(followedCities.userId, me.id));
 		if (count >= 20) return fail(400, { error: 'You can follow up to 20 cities' });
 		await db
 			.insert(followedCities)
 			.values({
 				userId: me.id,
-				name: loc.locationName,
-				lat: loc.locationLat,
-				lng: loc.locationLng,
+				name: loc.data.name,
+				lat: loc.data.lat,
+				lng: loc.data.lng,
 				source: 'manual',
 				enabled: true
 			})
@@ -450,7 +468,7 @@ export const actions: Actions = {
 
 	toggleFollowCity: async (event) => {
 		const me = await selfOnly(event);
-		const id = int(await event.request.formData(), 'id');
+		const id = value(await event.request.formData(), 'id', integer);
 		if (!id) return;
 		const row = (
 			await db
@@ -467,7 +485,7 @@ export const actions: Actions = {
 
 	removeFollowCity: async (event) => {
 		const me = await selfOnly(event);
-		const id = int(await event.request.formData(), 'id');
+		const id = value(await event.request.formData(), 'id', integer);
 		if (id)
 			await db
 				.delete(followedCities)
@@ -484,15 +502,9 @@ export const actions: Actions = {
 	changeEmail: async ({ request, locals, params }) => {
 		const me = locals.user!;
 		if (me.nanoId !== params.id) error(403, 'Forbidden');
-		const fd = await request.formData();
-		const email = str(fd, 'email')?.toLowerCase() ?? '';
-		if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
-			return fail(400, { error: 'Enter a valid email', step: 'email' });
-		if (isAlumniEmail(email))
-			return fail(400, {
-				error: 'Use a personal email here. Your Innopolis email is verified separately.',
-				step: 'email'
-			});
+		const parsed = parseForm(await request.formData(), emailForm);
+		if (!parsed.ok) return fail(400, { error: parsed.error, step: 'email' });
+		const email = parsed.data.email;
 		if (email === me.email) return fail(400, { error: 'This is already your main email', step: 'email' });
 		const taken = (await db.select({ id: users.id }).from(users).where(eq(users.email, email)))[0];
 		if (taken) return fail(400, { error: 'This email is already used by another account', step: 'email' });
@@ -533,9 +545,9 @@ export const actions: Actions = {
 	verifyEmailCode: async ({ request, locals, params }) => {
 		const me = locals.user!;
 		if (me.nanoId !== params.id) error(403, 'Forbidden');
-		const fd = await request.formData();
+		const code = value(await request.formData(), 'code', text(10)) ?? null;
 		const stored = await findUserCode(me.id, 'email-change');
-		const check = await verifyUserCode(me.id, 'email-change', str(fd, 'code', 10));
+		const check = await verifyUserCode(me.id, 'email-change', code);
 		if (!check.ok)
 			return fail(400, {
 				error: check.error,
@@ -582,13 +594,12 @@ export const actions: Actions = {
 	changePassword: async ({ request, locals, params }) => {
 		const me = locals.user!;
 		if (me.nanoId !== params.id) error(403, 'Forbidden');
-		const fd = await request.formData();
-		const password = (fd.get('newPassword') as string | null) ?? '';
-		if (!(await checkPassword((fd.get('currentPassword') as string | null) ?? '', me.passwordHash)))
+		const parsed = parseForm(await request.formData(), passwordForm);
+		if (!parsed.ok) return fail(400, { error: parsed.error });
+		const { currentPassword, newPassword } = parsed.data;
+		if (!(await checkPassword(currentPassword, me.passwordHash)))
 			return fail(400, { error: 'Current password is wrong' });
-		if (password.length < 8) return fail(400, { error: 'New password must be at least 8 characters' });
-		if (password !== fd.get('newPasswordRepeat')) return fail(400, { error: "New passwords don't match" });
-		await update(me.id, { passwordHash: await hashPassword(password) });
+		await update(me.id, { passwordHash: await hashPassword(newPassword) });
 		return { passwordChanged: true };
 	},
 
@@ -602,12 +613,12 @@ export const actions: Actions = {
 	},
 	giveBadge: async (event) => {
 		const target = await adminOnly(event);
-		const badgeId = int(await event.request.formData(), 'badgeId');
+		const badgeId = value(await event.request.formData(), 'badgeId', integer);
 		if (badgeId) await giveBadge(target.id, badgeId);
 	},
 	removeBadge: async (event) => {
 		const target = await adminOnly(event);
-		const badgeId = int(await event.request.formData(), 'badgeId');
+		const badgeId = value(await event.request.formData(), 'badgeId', integer);
 		if (badgeId) await removeBadge(target.id, badgeId);
 	},
 	ban: async (event) => {

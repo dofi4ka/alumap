@@ -5,8 +5,9 @@ import { badges, db, events, projects, userBadges, users } from '#lib/server/db/
 import { deleteProject } from '#lib/server/projects.ts';
 import { builtInSlugs, fetchIconSvg } from '#lib/server/badges.ts';
 import { nanoid } from 'nanoid';
+import { z } from 'zod';
 import { deleteEvent } from '#lib/server/events.ts';
-import { int, oneOf, str } from '#lib/server/forms.ts';
+import { integer, parseForm, required, text, value } from '#lib/server/validation.ts';
 import { getAboutPage, saveAboutPage } from '#lib/server/pages.ts';
 import { richTextFromForm } from '#lib/server/rich-text.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -100,24 +101,29 @@ export const load: PageServerLoad = async () => {
 	};
 };
 
+const badgeForm = z.object({
+	id: integer,
+	name: required(60, 'Fill in title, description and rarity'),
+	description: required(200, 'Fill in title, description and rarity'),
+	rarity: z.enum(['bronze', 'silver', 'gold'], { error: 'Fill in title, description and rarity' }),
+	icon: text(100)
+});
+
 async function id(request: Request) {
-	const v = int(await request.formData(), 'id');
-	if (!v) error(400, 'Missing id');
-	return v;
+	const id = value(await request.formData(), 'id', integer);
+	if (!id) error(400, 'Missing id');
+	return id;
 }
 
 export const actions: Actions = {
 	/** Creates a badge, or updates one when `id` is set (keeping its icon unless a new one is picked). */
 	saveBadge: async ({ request }) => {
 		const fd = await request.formData();
-		const badgeId = int(fd, 'id');
-		const name = str(fd, 'name', 60);
-		const description = str(fd, 'description', 200);
-		const rarity = oneOf(fd, 'rarity', ['bronze', 'silver', 'gold'] as const);
-		if (!name || !description || !rarity) return fail(400, { error: 'Fill in title, description and rarity' });
+		const parsed = parseForm(fd, badgeForm);
+		if (!parsed.ok) return fail(400, { error: parsed.error });
+		const { id: badgeId, name, description, rarity, icon } = parsed.data;
 
 		// the server downloads the icon itself, so only real iconify icons get into the database
-		const icon = str(fd, 'icon', 100);
 		if (!icon && !badgeId) return fail(400, { error: 'Pick an icon' });
 		const svg = icon ? await fetchIconSvg(icon) : undefined;
 		if (svg === null) return fail(400, { error: 'Could not download the icon from iconify, try again' });
@@ -157,12 +163,13 @@ export const actions: Actions = {
 	},
 	saveAbout: async ({ request }) => {
 		const fd = await request.formData();
-		const title = str(fd, 'title', 120);
+		const parsed = parseForm(fd, z.object({ title: required(120, 'Fill in title and content') }));
+		if (!parsed.ok) return fail(400, { error: parsed.error });
 		const content = richTextFromForm(fd, 'content', 20000);
-		if (!title || 'error' in content || !content.html)
+		if ('error' in content || !content.html)
 			return fail(400, {
 				error: ('error' in content ? content.error : null) ?? 'Fill in title and content'
 			});
-		await saveAboutPage(title, content.html);
+		await saveAboutPage(parsed.data.title, content.html);
 	}
 };

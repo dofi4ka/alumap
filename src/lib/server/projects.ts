@@ -1,10 +1,20 @@
 import { error, fail, type ActionFailure } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
+import { z } from 'zod';
 import { db, projects, type Project, type User } from './db/index.ts';
-import { int, str } from './forms.ts';
+import { httpUrl, integer, parseForm, required } from './validation.ts';
 import { publicId } from './ids.ts';
 import { deleteImage, saveImage } from './images.ts';
 import { richTextFromForm } from './rich-text.ts';
+
+const projectForm = z.object({
+	title: required(120, 'Title is required'),
+	donationUrl: httpUrl(500, 'Invalid donation link'),
+	fundraisingGoal: integer.refine(
+		(v) => v === null || (v >= 0 && v <= 1_000_000_000),
+		'Invalid fundraising goal'
+	)
+});
 
 export async function getProject(nanoId: string, viewer: User) {
 	const project = (await db.select().from(projects).where(eq(projects.nanoId, nanoId)))[0];
@@ -19,17 +29,6 @@ export async function deleteProject(project: Project) {
 	await deleteImage(project.imageId);
 }
 
-/** http(s) link or null; "example.com/donate" becomes "https://example.com/donate". */
-function donationUrl(value: string | null): string | null | undefined {
-	if (!value) return null;
-	const withScheme = /^https?:\/\//i.test(value) ? value : `https://${value}`;
-	try {
-		return new URL(withScheme).href;
-	} catch {
-		return undefined;
-	}
-}
-
 /**
  * Creates (project = null) or updates a project from form data.
  * Same review flow as events: users' projects go to moderation after every change, admins' are published.
@@ -39,13 +38,8 @@ export async function saveProject(
 	user: User,
 	project: Project | null
 ): Promise<Project | ActionFailure<{ error: string }>> {
-	const title = str(fd, 'title', 120);
-	const url = donationUrl(str(fd, 'donationUrl', 500));
-	const goal = int(fd, 'fundraisingGoal');
-
-	if (!title) return fail(400, { error: 'Title is required' });
-	if (url === undefined) return fail(400, { error: 'Invalid donation link' });
-	if (goal !== null && (goal < 0 || goal > 1_000_000_000)) return fail(400, { error: 'Invalid fundraising goal' });
+	const parsed = parseForm(fd, projectForm);
+	if (!parsed.ok) return fail(400, { error: parsed.error });
 	const description = richTextFromForm(fd, 'description', 5000);
 	if ('error' in description) return fail(400, { error: description.error });
 
@@ -57,10 +51,10 @@ export async function saveProject(
 	}
 
 	const values = {
-		title,
+		title: parsed.data.title,
 		description: description.html,
-		donationUrl: url,
-		fundraisingGoal: goal || null
+		donationUrl: parsed.data.donationUrl,
+		fundraisingGoal: parsed.data.fundraisingGoal || null
 	};
 
 	if (!project) {
