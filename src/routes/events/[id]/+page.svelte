@@ -28,13 +28,13 @@
 <article class="mt-4">
 	<header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
 		<div class="flex min-w-0 flex-1 flex-col">
-			<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{e.title}</h1>
+			<h1 class="text-2xl font-bold tracking-tight wrap-anywhere sm:text-3xl">{e.title}</h1>
 			<div class="mt-3 space-y-1.5 text-zinc-700">
 				<div class="flex items-center gap-2.5">
 					<CalendarDays size={18} class="shrink-0 text-brand-600" />{formatEventDate(e.startsAt)}
 				</div>
-				<a href="/?lat={e.locationLat}&lng={e.locationLng}&zoom=10" class="flex items-center gap-2.5 hover:text-brand-700">
-					<MapPin size={18} class="shrink-0 text-brand-600" />{[e.address, e.locationName].filter(Boolean).join(', ')}
+				<a href="/?lat={e.locationLat}&lng={e.locationLng}&zoom=10" class="flex min-w-0 items-center gap-2.5 hover:text-brand-700">
+					<MapPin size={18} class="shrink-0 text-brand-600" /><span class="min-w-0 wrap-anywhere">{[e.address, e.locationName].filter(Boolean).join(', ')}</span>
 				</a>
 				<div class="flex items-center gap-2.5"><Wallet size={18} class="shrink-0 text-brand-600" />{formatCost(e.cost)}</div>
 			</div>

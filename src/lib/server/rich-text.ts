@@ -29,6 +29,10 @@ const options: sanitizeHtml.IOptions = {
 	allowedSchemes: ['http', 'https', 'mailto'],
 	allowProtocolRelative: false,
 	disallowedTagsMode: 'discard',
+	// getSemanticHTML used to serialize every space as &nbsp; (see RichTextEditor),
+	// so older descriptions are full of non-breaking spaces and cannot wrap.
+	// Rendering them as plain spaces keeps saved content readable.
+	textFilter: (text) => text.replace(/\u00a0/g, ' '),
 	transformTags: {
 		a: (tagName, attribs) => ({
 			tagName,

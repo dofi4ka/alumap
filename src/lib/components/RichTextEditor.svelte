@@ -39,7 +39,10 @@
 			});
 			if (html) quill.clipboard.dangerouslyPasteHTML(html);
 			quill.on('text-change', () => {
-				html = quill.getSemanticHTML();
+				// getSemanticHTML() escapes every space as &nbsp;, which leaves the
+				// saved paragraph with no wrap opportunities and makes it overflow
+				// the screen. HTML collapses ordinary spaces anyway, so store them.
+				html = quill.getSemanticHTML().replace(/&nbsp;/g, ' ');
 				onchange?.();
 			});
 			ready = true;
