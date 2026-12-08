@@ -81,6 +81,14 @@
 }
 
 /* Sanitized rich text rendered from the editor */
+.rich-text {
+	/* Rich text must never widen the page: user content can contain long links,
+	   long words, and non-breaking spaces from content written earlier. Let
+	   unbreakable runs break inside the column instead of pushing past the edge. */
+	overflow-wrap: anywhere;
+	/* when .rich-text is a flex/grid item, allow it to shrink to the column */
+	min-width: 0;
+}
 .rich-text > :first-child {
 	margin-top: 0;
 }
