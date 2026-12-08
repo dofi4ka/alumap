@@ -41,7 +41,7 @@
 			<p class="mt-0.5 line-clamp-2 text-sm text-zinc-500">{project.description}</p>
 		{/if}
 		{#if project.fundraisingGoal}
-			<div class="mt-1 flex items-center gap-1 text-sm text-zinc-500">
+			<div class="mt-1 hidden sm:flex items-center gap-1 text-sm text-zinc-500">
 				<HandCoins size={14} />Goal {formatCost(project.fundraisingGoal)}
 			</div>
 		{/if}
