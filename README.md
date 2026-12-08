@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/map.png" alt="Alumap: a 3D globe with clusters of alumni around the world" width="100%" />
+  <img src="docs/screenshots/map.webp" alt="Alumap: a 3D globe with clusters of alumni around the world" width="100%" />
 </p>
 
 <p align="center"><i>Screenshots use demo data.</i></p>
