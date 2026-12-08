@@ -1,11 +1,23 @@
 import { error, fail, type ActionFailure } from '@sveltejs/kit';
 import { and, asc, eq, inArray, ne } from 'drizzle-orm';
+import { z } from 'zod';
 import { db, eventOrganizers, eventParticipants, events, users, type Event, type User } from './db/index.ts';
-import { DATETIME, int, location, str } from './forms.ts';
+import { city, dateTime, integer, list, parseForm, required, text } from './validation.ts';
 import { publicId } from './ids.ts';
 import { deleteImage, saveImage } from './images.ts';
 import { richTextFromForm } from './rich-text.ts';
 import { notifyEventPublished } from './notifications.ts';
+
+const eventForm = z.object({
+	title: required(120, 'Title is required'),
+	startsAt: text(16).refine(
+		(v): v is string => v !== null && dateTime.test(v),
+		'Set date and time'
+	),
+	cost: integer.refine((v) => v === null || (v >= 0 && v <= 10_000_000), 'Invalid price'),
+	address: text(200),
+	coOrganizers: list(integer).transform((ids) => ids.filter((id): id is number => id !== null))
+});
 
 /** Deletes the event (attendees cascade) and its picture. */
 export async function deleteEvent(event: Event) {
@@ -87,15 +99,10 @@ export async function saveEvent(
 	user: User,
 	event: Event | null
 ): Promise<Event | ActionFailure<{ error: string }>> {
-	const title = str(fd, 'title', 120);
-	const startsAt = str(fd, 'startsAt', 16);
-	const loc = location(fd);
-	const cost = int(fd, 'cost');
-
-	if (!title) return fail(400, { error: 'Title is required' });
-	if (!startsAt || !DATETIME.test(startsAt)) return fail(400, { error: 'Set date and time' });
-	if (!loc) return fail(400, { error: 'Pick a city from the list' });
-	if (cost !== null && (cost < 0 || cost > 10_000_000)) return fail(400, { error: 'Invalid price' });
+	const parsed = parseForm(fd, eventForm);
+	if (!parsed.ok) return fail(400, { error: parsed.error });
+	const loc = parseForm(fd, city);
+	if (!loc.ok) return fail(400, { error: loc.error });
 	const description = richTextFromForm(fd, 'description', 5000);
 	if ('error' in description) return fail(400, { error: description.error });
 
@@ -107,15 +114,17 @@ export async function saveEvent(
 	}
 
 	const values = {
-		title,
-		startsAt,
-		cost: cost || null,
+		title: parsed.data.title,
+		startsAt: parsed.data.startsAt,
+		cost: parsed.data.cost || null,
 		description: description.html,
-		address: str(fd, 'address', 200),
-		...loc
+		address: parsed.data.address,
+		locationName: loc.data.name,
+		locationLat: loc.data.lat,
+		locationLng: loc.data.lng
 	};
 
-	const coOrganizers = fd.getAll('coOrganizers').map(Number).filter(Number.isInteger);
+	const coOrganizers = parsed.data.coOrganizers;
 
 	if (!event) {
 		const [created] = await db

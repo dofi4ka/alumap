@@ -1,14 +1,26 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
+import { z } from 'zod';
 import { createSession, hashPassword } from '#lib/server/auth.ts';
 import { db, sessions, userCodes, users, type User } from '#lib/server/db/index.ts';
 import { sendVerificationCode } from '#lib/server/email.ts';
-import { str } from '#lib/server/forms.ts';
+import { asString, email, formValues, parseForm, text, value } from '#lib/server/validation.ts';
 import { sendTelegramCode } from '#lib/server/telegram.ts';
 import { issueUserCode, verifyUserCode } from '#lib/server/user-codes.ts';
 import type { Actions } from './$types';
 
 type Channel = 'email' | 'telegram';
+
+const emailForm = z.object({ email });
+
+const resetForm = z
+	.object({
+		email,
+		channel: z.enum(['email', 'telegram']).catch('email'),
+		password: z.string().min(8, 'Password must be at least 8 characters'),
+		passwordRepeat: z.string().default('')
+	})
+	.refine((v) => v.password === v.passwordRepeat, "Passwords don't match");
 
 /** Main email first, then the verified Innopolis address (only stored after verification). */
 const findUser = async (email: string) =>
@@ -25,9 +37,10 @@ async function sendResetCode(user: User, to: string): Promise<Channel> {
 
 export const actions: Actions = {
 	start: async ({ request }) => {
-		const email = str(await request.formData(), 'email')?.toLowerCase() ?? '';
-		if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
-			return fail(400, { email, error: 'Enter a valid email' });
+		const parsed = parseForm(await request.formData(), emailForm);
+		if (!parsed.ok)
+			return fail(400, { email: asString(parsed.values.email), error: parsed.error });
+		const email = parsed.data.email;
 
 		const user = await findUser(email);
 		let channel: Channel = 'email';
@@ -44,12 +57,12 @@ export const actions: Actions = {
 
 	/** Goes back to the email step, keeping what the user typed so a typo is easy to fix. */
 	change: async ({ request }) => {
-		const email = str(await request.formData(), 'email')?.toLowerCase() ?? '';
+		const email = asString(formValues(await request.formData()).email).toLowerCase();
 		return { email };
 	},
 
 	resend: async ({ request }) => {
-		const email = str(await request.formData(), 'email')?.toLowerCase() ?? '';
+		const email = asString(formValues(await request.formData()).email).toLowerCase();
 		const user = await findUser(email);
 		if (!user) return { step: 'verify' as const, email, channel: 'email' as const, resent: true };
 		try {
@@ -68,9 +81,9 @@ export const actions: Actions = {
 
 	reset: async ({ request, cookies }) => {
 		const fd = await request.formData();
-		const email = str(fd, 'email')?.toLowerCase() ?? '';
-		const channel: Channel = fd.get('channel') === 'telegram' ? 'telegram' : 'email';
-		const password = (fd.get('password') as string | null) ?? '';
+		const parsed = parseForm(fd, resetForm);
+		const email = asString(parsed.values.email).toLowerCase();
+		const channel: Channel = asString(parsed.values.channel) === 'telegram' ? 'telegram' : 'email';
 		const err = (error: string) =>
 			fail(400, {
 				step: 'verify' as const,
@@ -79,12 +92,12 @@ export const actions: Actions = {
 				error
 			});
 
-		if (password.length < 8) return err('Password must be at least 8 characters');
-		if (password !== fd.get('passwordRepeat')) return err("Passwords don't match");
+		if (!parsed.ok) return err(parsed.error);
+		const { password } = parsed.data;
 
 		const user = await findUser(email);
 		if (!user) return err('The code is invalid or has expired');
-		const check = await verifyUserCode(user.id, 'password-reset', str(fd, 'code', 10));
+		const check = await verifyUserCode(user.id, 'password-reset', value(fd, 'code', text(10)) ?? null);
 		if (!check.ok) return err(check.error);
 
 		await db.transaction(async (tx) => {
