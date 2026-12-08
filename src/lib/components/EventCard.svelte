@@ -46,7 +46,7 @@
       <div class="text-xs font-semibold tracking-wide text-brand-600 uppercase">{formatEventDate(event.startsAt)}</div>
       <h3 class="mt-0.5 line-clamp-2 font-semibold">{event.title}</h3>
     </div>
-		<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-zinc-500">
+		<div class="mt-1 hidden sm:flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-zinc-500">
 			<span class="flex items-center gap-1"><MapPin size={14} />{event.locationName}</span>
 			{#if event.participants}<span class="flex items-center gap-1"><Users size={14} />{event.participants}</span>{/if}
 			<span>{formatCost(event.cost)}</span>
