@@ -23,22 +23,7 @@ It is made for three kinds of people:
 
 - **IU alumni** — find out who lives nearby, reconnect with classmates, share what you are working on, and help others with referrals.
 - **Students and recent graduates** — see where alumni work, ask for career advice, and join events in your city.
-- **Friends of the community** — not an Innopolis graduate? Join as an **IU Friend**: you get the same map, events and projects, just without the IU status on your profile.
-
-## Who it is for, and how to join
-
-### If you are an IU alumnus
-
-1. **Create an account** with a personal email (Gmail, Yandex, anything) and confirm the 6-digit code.
-2. **Verify your Innopolis email** and enter your graduation year. Until 1 August of that year you are shown as an IU Student, afterwards as IU Alumni. You can also skip this step and verify later from your profile.
-3. **Fill in your profile**: city, headline, bio, work experience, skills, social links, and companies you can refer people to.
-4. **Wait for a quick review** — an admin approves new accounts so the map stays real. You can set up your profile in the meantime.
-
-### If you are not an IU alumnus
-
-Register with any email and choose **"Skip for now — I am an IU Friend"** at the verification step. You get the same map, events, projects, badges and notifications; your profile is simply marked as **IU Friend**. If you later get an Innopolis email, verify it from your profile and your IU status appears.
-
-> **Privacy first:** Alumap only ever shows the city you choose — never your exact address or live location. Referral links stay hidden until someone actually copies them, and only the owner sees how many people did.
+- **Friends of the community** — not an Innopolis graduate? Join as an **IU Friend** and get into the same party after manual verification.
 
 ## What you can do
 
@@ -70,26 +55,9 @@ Alumap quietly celebrates participation with bronze, silver and gold badges: *In
 
 Follow the cities you care about and get a notification when an alumnus appears or moves there — or within 150 km of it. Notifications arrive in the app, by email, and through the Telegram bot.
 
-## Screenshots
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/profile.png" alt="An alumni profile with bio, referrals, badges, experience and skills" /></td>
-    <td width="50%"><img src="docs/screenshots/events.png" alt="The list of upcoming alumni events" /></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>A profile with referrals and badges</sub></td>
-    <td align="center"><sub>Upcoming alumni events</sub></td>
-  </tr>
-</table>
-
 ## Telegram Mini App
 
 Alumap lives inside Telegram too. Connect your Telegram account once from your profile, and from then on the Mini App logs you in automatically, notifications come to the bot, and `/away` sets a temporary city in a couple of taps.
-
-<p align="center">
-  <img src="docs/screenshots/map-mobile.png" alt="Alumap as a Telegram Mini App on a phone" width="320" />
-</p>
 
 ## Under the hood
 
@@ -98,24 +66,3 @@ Alumap lives inside Telegram too. Connect your Telegram account once from your p
 - **Data:** PostgreSQL with Drizzle ORM and automatic migrations
 - **Telegram:** grammY bot and Mini App, sharing the same account and sessions
 - **Deploy:** a single Docker Compose stack — Node server + PostgreSQL
-
-### Run it locally
-
-Requirements: Node.js 24, pnpm and Docker.
-
-```sh
-pnpm install
-cp .env.example .env
-docker compose up -d db
-pnpm dev
-```
-
-The app starts on <http://localhost:5173>. Without an SMTP host configured, email verification codes are printed to the console. Uploaded images are stored in `DATA_DIR`, and database migrations run automatically on start.
-
-### Production
-
-```sh
-docker compose up -d --build
-```
-
-Set a real `POSTGRES_PASSWORD` in `.env` first, and put the app behind an HTTPS reverse proxy — Telegram Mini Apps only open `https://` URLs. The live instance is at **[iu.alumap.ru](https://iu.alumap.ru)**.
