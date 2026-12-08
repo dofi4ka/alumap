@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import AuthShell from '#lib/components/AuthShell.svelte';
 	import CodeInput from '#lib/components/CodeInput.svelte';
+	import PasswordInput from '#lib/components/PasswordInput.svelte';
 	import type { PageProps } from './$types';
 
 	let { form }: PageProps = $props();
@@ -35,22 +36,18 @@
 			<input type="hidden" name="email" value={form.email} />
 			<input type="hidden" name="channel" value={channel} />
 			<CodeInput autofocus />
-			<input
-				class="input"
-				type="password"
+			<PasswordInput
 				name="password"
 				placeholder="New password (8+ characters)"
 				autocomplete="new-password"
-				minlength="8"
+				minlength={8}
 				required
 			/>
-			<input
-				class="input"
-				type="password"
+			<PasswordInput
 				name="passwordRepeat"
 				placeholder="Repeat new password"
 				autocomplete="new-password"
-				minlength="8"
+				minlength={8}
 				required
 			/>
 			{#if form.error}<p class="error-box">{form.error}</p>{/if}

@@ -26,6 +26,7 @@
 	import ExperienceForm from '#lib/components/ExperienceForm.svelte';
 	import FormActions from '#lib/components/FormActions.svelte';
 	import Modal from '#lib/components/Modal.svelte';
+	import PasswordInput from '#lib/components/PasswordInput.svelte';
 	import ReferralForm from '#lib/components/ReferralForm.svelte';
 	import ReferralIcon from '#lib/components/ReferralIcon.svelte';
 	import Section from '#lib/components/Section.svelte';
@@ -789,23 +790,19 @@
 				use:enhance={submitThen(() => (changingPassword = false))}
 				class="space-y-3"
 			>
-				<input class="input" type="password" name="currentPassword" placeholder="Current password" autocomplete="current-password" required />
-				<input
-					class="input"
-					type="password"
+				<PasswordInput name="currentPassword" placeholder="Current password" autocomplete="current-password" required />
+				<PasswordInput
 					name="newPassword"
 					placeholder="New password (8+ characters)"
 					autocomplete="new-password"
-					minlength="8"
+					minlength={8}
 					required
 				/>
-				<input
-					class="input"
-					type="password"
+				<PasswordInput
 					name="newPasswordRepeat"
 					placeholder="Repeat new password"
 					autocomplete="new-password"
-					minlength="8"
+					minlength={8}
 					required
 				/>
 				<FormActions onCancel={() => (changingPassword = false)} label="Change password" />
