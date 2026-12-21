@@ -211,7 +211,7 @@ export async function notifyMovement(
 			city,
 			link,
 			linkLabel: 'Open their profile',
-			emailSubject: 'Alumap: an alum is nearby',
+			emailSubject: 'Alumap: an alumnus is nearby',
 			telegramText: movementTelegramText(actor, kind, city, follower.near, link, duration),
 			telegramParseMode: 'HTML'
 		}))
