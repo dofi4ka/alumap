@@ -249,7 +249,7 @@ export async function notifyEventPublished(event: Event) {
 	);
 }
 
-/** Called on approval: the alum "appears" in their current city. */
+/** Called on approval: the alumnus "appears" in their current city. */
 export async function notifyAppearance(actor: User) {
 	const city = effectiveLocation(actor);
 	if (city) await notifyMovement(actor, city, 'appeared');

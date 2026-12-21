@@ -499,7 +499,7 @@
 	{#if data.isSelf}
 		<Section title="Cities you follow">
 			<p class="text-sm text-zinc-500">
-				Get notified when an alum appears in one of these cities or within 150 km of them.
+				Get notified when an alumnus appears in one of these cities or within 150 km of them.
 			</p>
 			<ul class="mt-4 space-y-2">
 				{#each data.follows as city (city.id)}
