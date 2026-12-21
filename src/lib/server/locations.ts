@@ -18,7 +18,7 @@ export const sameLocation = (a: City | null, b: City | null) =>
 
 /**
  * Saves the home city, keeps the default followed city in sync and tells followers
- * when the alum actually appears somewhere new (a temporary location may still shadow it).
+ * when the alumnus actually appears somewhere new (a temporary location may still shadow it).
  */
 export async function updateHomeLocation(user: User, city: City | null) {
 	const before = effectiveLocation(user);

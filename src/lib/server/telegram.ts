@@ -21,7 +21,7 @@ const greeting = (name: string) => `👋 Hello, ${name}
 🎓 Welcome to IU Alumap — we're glad to have you here!
 🔔 You will receive your app notifications through this bot
 
-📍 Travelling? Send /away and your location to set a temporary city. Keep alumnis aware!
+📍 Travelling? Send /away and your location to set a temporary city. Keep alumni aware!
 
 📞 Found a bug? Or have a suggestion? Contact @dofi4ka
 👥 Questions about community? Ask @Leisan_I, @aliyarashk`;

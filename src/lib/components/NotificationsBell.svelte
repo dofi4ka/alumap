@@ -82,7 +82,7 @@
 			</span>
 			<p class="font-medium">Nothing here yet</p>
 			<p class="max-w-xs text-sm text-zinc-500">
-				Follow cities in your profile and we will tell you when an alum shows up there.
+				Follow cities in your profile and we will tell you when an alumnus shows up there.
 			</p>
 		</div>
 	{:else}

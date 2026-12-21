@@ -293,7 +293,7 @@ export const referrals = pgTable(
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
 		company: text().notNull(),
-		/** `link` referrals are copied from a hidden URL, `manual` ones open a Telegram DM with the alum. */
+		/** `link` referrals are copied from a hidden URL, `manual` ones open a Telegram DM with the alumnus. */
 		kind: text({ enum: ['link', 'manual'] })
 			.notNull()
 			.default('link'),
@@ -350,7 +350,7 @@ export const notifications = pgTable(
 		userId: integer()
 			.notNull()
 			.references(() => users.id, { onDelete: 'cascade' }),
-		/** Public id of the alum who moved, so the notification can link to their profile. */
+		/** Public id of the alumnus who moved, so the notification can link to their profile. */
 		actorNanoId: text(),
 		/** Public id of a newly published event, so the notification can link to it. */
 		eventNanoId: text(),
@@ -359,7 +359,7 @@ export const notifications = pgTable(
 		cityName: text().notNull(),
 		cityLat: doublePrecision().notNull(),
 		cityLng: doublePrecision().notNull(),
-		/** Name of the followed city when the alum is not exactly there */
+		/** Name of the followed city when the alumnus is not exactly there */
 		nearCityName: text(),
 		readAt: timestamp({ withTimezone: true }),
 		createdAt: createdAt()
