@@ -13,6 +13,7 @@
 
 	let attendeesOpen = $state(false);
 	const stack = $derived(data.participants.slice(0, 5));
+	const canJoin = $derived(e.status === 'published' && !data.past && !data.isOrganizer);
 </script>
 
 <svelte:head><title>Alumap - {e.title}</title></svelte:head>
@@ -25,33 +26,64 @@
 	</div>
 {/if}
 
+{#snippet facts(iconSize: number)}
+	<div class="flex items-center gap-2.5">
+		<CalendarDays size={iconSize} class="shrink-0 text-brand-600" />{formatEventDate(e.startsAt)}
+	</div>
+	<a href="/?lat={e.locationLat}&lng={e.locationLng}&zoom=10" class="flex min-w-0 items-center gap-2.5 hover:text-brand-700">
+		<MapPin size={iconSize} class="shrink-0 text-brand-600" /><span class="min-w-0 wrap-anywhere">{[e.address, e.locationName].filter(Boolean).join(', ')}</span>
+	</a>
+	<div class="flex items-center gap-2.5"><Wallet size={iconSize} class="shrink-0 text-brand-600" />{formatCost(e.cost)}</div>
+{/snippet}
+
 <article class="mt-4">
-	<header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
-		<div class="flex min-w-0 flex-1 flex-col">
-			<h1 class="text-2xl font-bold tracking-tight wrap-anywhere sm:text-3xl">{e.title}</h1>
-			<div class="mt-3 space-y-1.5 text-zinc-700">
-				<div class="flex items-center gap-2.5">
-					<CalendarDays size={18} class="shrink-0 text-brand-600" />{formatEventDate(e.startsAt)}
-				</div>
-				<a href="/?lat={e.locationLat}&lng={e.locationLng}&zoom=10" class="flex min-w-0 items-center gap-2.5 hover:text-brand-700">
-					<MapPin size={18} class="shrink-0 text-brand-600" /><span class="min-w-0 wrap-anywhere">{[e.address, e.locationName].filter(Boolean).join(', ')}</span>
-				</a>
-				<div class="flex items-center gap-2.5"><Wallet size={18} class="shrink-0 text-brand-600" />{formatCost(e.cost)}</div>
+	<h1 class="text-2xl font-bold tracking-tight wrap-anywhere sm:text-3xl">{e.title}</h1>
+
+	<!-- phones: a small image on the left with the action under it, properties on the right -->
+	<div class="mt-3 flex items-start gap-3 sm:hidden">
+		<div class="flex w-28 shrink-0 flex-col gap-2">
+			<div class="aspect-square w-full overflow-hidden rounded-2xl">
+				{#if e.imageId}
+					<img src={imageUrl(e.imageId)} alt="" class="size-full bg-zinc-100 object-cover {data.past ? 'grayscale' : ''}" />
+				{:else}
+					<div class="flex size-full items-center justify-center bg-brand-50 text-brand-500"><CalendarDays size={28} /></div>
+				{/if}
 			</div>
-			{#if e.status === 'published' && !data.past && !data.isOrganizer}
+			{#if canJoin}
+				<form method="POST" action={data.joined ? '?/leave' : '?/join'} use:enhance={submitThen()} class="w-full">
+					{#if data.joined}
+						<button class="btn-secondary w-full">Exit</button>
+					{:else}
+						<button class="btn-primary w-full">Attend</button>
+					{/if}
+				</form>
+			{/if}
+		</div>
+		<div class="min-w-0 flex-1 space-y-1.5 text-sm leading-snug text-zinc-700">
+			{@render facts(16)}
+		</div>
+	</div>
+
+	<!-- tablets and up: properties and the action on the left, the image on the right -->
+	<header class="mt-3 hidden sm:flex sm:items-start sm:gap-6">
+		<div class="flex min-w-0 flex-1 flex-col">
+			<div class="space-y-1.5 text-zinc-700">
+				{@render facts(18)}
+			</div>
+			{#if canJoin}
 				<form method="POST" action={data.joined ? '?/leave' : '?/join'} use:enhance={submitThen()} class="mt-4 sm:mt-auto sm:pt-4">
 					{#if data.joined}
-						<button class="btn-secondary">Exit event</button>
+						<button class="btn-secondary">Exit</button>
 					{:else}
 						<button class="btn-primary">Attend</button>
 					{/if}
 				</form>
 			{/if}
-      {#if e.description}
-        <div class="rich-text mt-6 hidden text-zinc-800 sm:block">{@html e.description}</div>
-      {/if}
+			{#if e.description}
+				<div class="rich-text mt-6 text-zinc-800">{@html e.description}</div>
+			{/if}
 		</div>
-		<div class="aspect-square w-36 shrink-0 overflow-hidden rounded-2xl sm:w-52">
+		<div class="aspect-square w-52 shrink-0 overflow-hidden rounded-2xl">
 			{#if e.imageId}
 				<img src={imageUrl(e.imageId)} alt="" class="size-full bg-zinc-100 object-cover {data.past ? 'grayscale' : ''}" />
 			{:else}
@@ -60,9 +92,9 @@
 		</div>
 	</header>
 
-  {#if e.description}
-    <div class="rich-text mt-6 text-zinc-800 sm:hidden">{@html e.description}</div>
-  {/if}
+	{#if e.description}
+		<div class="rich-text mt-6 text-zinc-800 sm:hidden">{@html e.description}</div>
+	{/if}
 
 	<div class="mt-6 flex items-center gap-3 text-sm">
 		<!-- the main organizer is the leftmost avatar, on top of the others -->
