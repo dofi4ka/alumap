@@ -40,7 +40,7 @@ export async function updateHomeLocation(user: User, city: City | null) {
 
 	const after = effectiveLocation(updated);
 	if (after && !sameLocation(before, after)) await notifyMovement(updated, after, 'moved');
-};
+}
 
 /** Sets a temporary city that shadows the home location until the duration runs out. */
 export async function setTemporaryLocation(

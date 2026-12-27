@@ -37,12 +37,16 @@ function parseCsvLine(line: string): string[] {
 	for (let i = 0; i < line.length; i++) {
 		const ch = line[i];
 		if (quoted) {
-			if (ch === '"' && line[i + 1] === '"') (cur += '"'), i++;
-			else if (ch === '"') quoted = false;
+			if (ch === '"' && line[i + 1] === '"') {
+				cur += '"';
+				i++;
+			} else if (ch === '"') quoted = false;
 			else cur += ch;
 		} else if (ch === '"') quoted = true;
-		else if (ch === ',') out.push(cur), (cur = '');
-		else cur += ch;
+		else if (ch === ',') {
+			out.push(cur);
+			cur = '';
+		} else cur += ch;
 	}
 	out.push(cur);
 	return out;
@@ -58,7 +62,13 @@ function load(): City[] {
 	const cols = parseCsvLine(header);
 	const c = (name: string) => cols.indexOf(name);
 	const [iName, iLat, iLng, iCountry, iAdmin, iCapital, iPop] = [
-		c('city'), c('lat'), c('lng'), c('country'), c('admin_name'), c('capital'), c('population')
+		c('city'),
+		c('lat'),
+		c('lng'),
+		c('country'),
+		c('admin_name'),
+		c('capital'),
+		c('population')
 	];
 
 	const cities: City[] = [...extraCities];
@@ -86,7 +96,9 @@ const keys = cities.map((c) => normalize(c.name));
 const countryKeys = cities.map((c) => normalize(c.country));
 
 /** City indices sorted by normalized name: prefix lookups become a binary search. */
-const sorted = keys.map((_, i) => i).sort((a, b) => (keys[a] < keys[b] ? -1 : keys[a] > keys[b] ? 1 : a - b));
+const sorted = keys
+	.map((_, i) => i)
+	.sort((a, b) => (keys[a] < keys[b] ? -1 : keys[a] > keys[b] ? 1 : a - b));
 
 function lowerBound(prefix: string) {
 	let lo = 0;
@@ -106,7 +118,11 @@ export function searchCities(query: string, limit = 10): City[] {
 	const countryOk = (i: number) => !countryPart || countryKeys[i].startsWith(countryPart);
 
 	const found: number[] = [];
-	for (let k = lowerBound(namePart); k < sorted.length && keys[sorted[k]].startsWith(namePart); k++) {
+	for (
+		let k = lowerBound(namePart);
+		k < sorted.length && keys[sorted[k]].startsWith(namePart);
+		k++
+	) {
 		if (countryOk(sorted[k])) found.push(sorted[k]);
 	}
 	// indices are in priority order because `cities` is sorted by priority

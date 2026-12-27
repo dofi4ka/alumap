@@ -63,26 +63,57 @@
 >
 	<div class="sm:col-start-1">
 		<label class="label" for="ev-title">Title *</label>
-		<input id="ev-title" class="input" name="title" value={event?.title ?? ''} maxlength="120" placeholder="Alumni meetup in Kazan" required />
+		<input
+			id="ev-title"
+			class="input"
+			name="title"
+			value={event?.title ?? ''}
+			maxlength="120"
+			placeholder="Alumni meetup in Kazan"
+			required
+		/>
 	</div>
 	<div class="sm:col-start-1">
 		<label class="label" for="ev-start">Date and time *</label>
-		<input id="ev-start" class="input" type="datetime-local" name="startsAt" value={event?.startsAt ?? ''} required />
+		<input
+			id="ev-start"
+			class="input"
+			type="datetime-local"
+			name="startsAt"
+			value={event?.startsAt ?? ''}
+			required
+		/>
 	</div>
 	<div class="sm:col-start-1">
 		<span class="label">City *</span>
 		<CityPicker
-			value={event ? { name: event.locationName, lat: event.locationLat, lng: event.locationLng } : null}
+			value={event
+				? { name: event.locationName, lat: event.locationLat, lng: event.locationLng }
+				: null}
 			required
 		/>
 	</div>
 	<div class="sm:col-start-1">
 		<label class="label" for="ev-addr">Address or venue</label>
-		<input id="ev-addr" class="input" name="address" value={event?.address ?? ''} placeholder="Universitetskaya 1, IU main building" />
+		<input
+			id="ev-addr"
+			class="input"
+			name="address"
+			value={event?.address ?? ''}
+			placeholder="Universitetskaya 1, IU main building"
+		/>
 	</div>
 	<div class="sm:col-start-1">
 		<label class="label" for="ev-cost">Price, ₽</label>
-		<input id="ev-cost" class="input" type="number" min="0" name="cost" value={event?.cost ?? ''} placeholder="Free" />
+		<input
+			id="ev-cost"
+			class="input"
+			type="number"
+			min="0"
+			name="cost"
+			value={event?.cost ?? ''}
+			placeholder="Free"
+		/>
 	</div>
 
 	<div class="flex flex-col gap-2 sm:col-start-2 sm:row-span-5 sm:row-start-1">
@@ -93,7 +124,9 @@
 			{#if preview && !removeImage}
 				<img src={preview} alt="" class="absolute inset-0 size-full object-cover" />
 			{:else}
-				<span class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-zinc-500">
+				<span
+					class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-zinc-500"
+				>
 					<ImagePlus size={28} />Add a cover picture
 				</span>
 			{/if}
@@ -101,7 +134,12 @@
 		</label>
 		{#if preview && event?.imageId}
 			<label class="flex items-center gap-2 text-sm text-zinc-600">
-				<input type="checkbox" name="removeImage" bind:checked={removeImage} class="size-4 accent-brand-500" /> Remove picture
+				<input
+					type="checkbox"
+					name="removeImage"
+					bind:checked={removeImage}
+					class="size-4 accent-brand-500"
+				/> Remove picture
 			</label>
 		{/if}
 	</div>
@@ -116,7 +154,12 @@
 	</div>
 	<div class="sm:col-span-2">
 		<span class="label">Co-organizers</span>
-		<UserPicker name="coOrganizers" value={coOrganizers} exclude={ownerId ? [ownerId] : []} placeholder="Add people who organize it with you" />
+		<UserPicker
+			name="coOrganizers"
+			value={coOrganizers}
+			exclude={ownerId ? [ownerId] : []}
+			placeholder="Add people who organize it with you"
+		/>
 	</div>
 
 	{#if error}<p class="error-box sm:col-span-2">{error}</p>{/if}

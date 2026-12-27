@@ -21,7 +21,8 @@ const codeSubject: Record<CodePurpose, string> = {
 
 const codeReason: Record<CodePurpose, string> = {
 	registration: 'Finish creating your Alumap account.',
-	'password-reset': 'Use it to choose a new password. If you did not ask for a reset, ignore this email.',
+	'password-reset':
+		'Use it to choose a new password. If you did not ask for a reset, ignore this email.',
 	'sso-verify': 'Use it to confirm that this Innopolis address belongs to you.',
 	'email-change': 'Use it to make this address the main email of your Alumap account.'
 };
@@ -34,7 +35,11 @@ export async function sendMail(to: string, subject: string, text: string) {
 	await transport.sendMail({ from: env.smtp.from, to, subject, text });
 }
 
-export async function sendVerificationCode(to: string, code: string, purpose: CodePurpose = 'registration') {
+export async function sendVerificationCode(
+	to: string,
+	code: string,
+	purpose: CodePurpose = 'registration'
+) {
 	await sendMail(
 		to,
 		`Alumap: ${codeSubject[purpose].toLowerCase()}`,

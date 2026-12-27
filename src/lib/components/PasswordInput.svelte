@@ -12,7 +12,12 @@
 </script>
 
 <div class="relative">
-	<input {...rest} bind:value type={revealed ? 'text' : 'password'} class="input pr-11 {className}" />
+	<input
+		{...rest}
+		bind:value
+		type={revealed ? 'text' : 'password'}
+		class="input pr-11 {className}"
+	/>
 	<button
 		type="button"
 		class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-zinc-400 transition hover:text-zinc-700 focus-visible:text-zinc-700 focus-visible:outline-none"

@@ -99,9 +99,7 @@ const targetCounts = (
 )[0];
 const nonEmpty = USER_DATA_TABLES.filter((table) => targetCounts[table] > 0);
 if (nonEmpty.length) {
-	throw new Error(
-		`Refusing to import: PostgreSQL already contains data in ${nonEmpty.join(', ')}`
-	);
+	throw new Error(`Refusing to import: PostgreSQL already contains data in ${nonEmpty.join(', ')}`);
 }
 
 console.log('Source SQLite:', {
@@ -124,7 +122,10 @@ if (new Set(source.users.map((u) => email(u.email))).size !== source.users.lengt
 	throw new Error('Duplicate emails in SQLite');
 if (source.users.some((u) => u.email !== email(u.email)))
 	console.warn('Some emails are not lowercase; they will be lowercased');
-if (source.locatedUsers.length !== count('SELECT count(*) AS n FROM users WHERE location_name IS NOT NULL'))
+if (
+	source.locatedUsers.length !==
+	count('SELECT count(*) AS n FROM users WHERE location_name IS NOT NULL')
+)
 	throw new Error('Unexpected users with incomplete location');
 
 const oldBadgeIds = new Set(source.badges.map((b) => b.id));
@@ -350,7 +351,8 @@ for (const [name, value] of Object.entries(orphanChecks[0])) {
 	check(Number(value) === 0, `orphaned rows: ${name}`);
 }
 
-if (problems.length) throw new Error(`Post-import verification failed:\n- ${problems.join('\n- ')}`);
+if (problems.length)
+	throw new Error(`Post-import verification failed:\n- ${problems.join('\n- ')}`);
 
 console.log('Imported:', after);
 old.close();

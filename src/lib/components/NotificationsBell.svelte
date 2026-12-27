@@ -20,12 +20,9 @@
 	let loading = $state(false);
 	let error = $state('');
 	let items = $state<Item[]>([]);
-	// svelte-ignore state_referenced_locally
-	let shownUnread = $state(unread);
-
-	$effect(() => {
-		shownUnread = unread;
-	});
+	// The unread count already cleared by opening the bell; a new count from the server shows again.
+	let clearedUnread = $state<number | null>(null);
+	const shownUnread = $derived(clearedUnread === unread ? 0 : unread);
 
 	const timeAgo = (date: number) => {
 		const minutes = Math.floor((Date.now() - date) / 60000);
@@ -45,7 +42,7 @@
 			if (!response.ok) throw new Error('Could not load notifications');
 			const data = (await response.json()) as { notifications: Item[] };
 			items = data.notifications;
-			shownUnread = 0;
+			clearedUnread = unread;
 			await fetch('/api/notifications', { method: 'POST' });
 		} catch (e) {
 			error = (e as Error).message;
@@ -70,7 +67,7 @@
 	{/if}
 </button>
 
-<Modal bind:open={open} title="Notifications">
+<Modal bind:open title="Notifications">
 	{#if loading && items.length === 0}
 		<p class="py-8 text-center text-sm text-zinc-500">Loading…</p>
 	{:else if error}
@@ -89,7 +86,9 @@
 		<ul class="-mx-1 divide-y divide-zinc-100">
 			{#each items as n (n.id)}
 				<li class="flex gap-3 rounded-xl px-1 py-3 {n.wasUnread ? 'bg-brand-50/50' : ''}">
-					<span class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+					<span
+						class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700"
+					>
 						{#if n.kind === 'profile'}
 							<UserRound size={17} />
 						{:else}

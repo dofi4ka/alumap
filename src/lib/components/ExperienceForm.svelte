@@ -30,7 +30,12 @@
 	const end = $derived(split(exp?.endDate));
 </script>
 
-{#snippet dateSelects(prefix: string, label: string, value: { year: string; month: string }, maxYear: number)}
+{#snippet dateSelects(
+	prefix: string,
+	label: string,
+	value: { year: string; month: string },
+	maxYear: number
+)}
 	<div>
 		<label class="label" for="exp-{prefix}-month">{label} month</label>
 		<select id="exp-{prefix}-month" class="input" name="{prefix}Month" value={value.month}>
@@ -51,11 +56,25 @@
 	{#if exp}<input type="hidden" name="id" value={exp.id} />{/if}
 	<div>
 		<label class="label" for="exp-title">Title *</label>
-		<input id="exp-title" class="input" name="title" value={exp?.title ?? ''} placeholder="Backend developer" required />
+		<input
+			id="exp-title"
+			class="input"
+			name="title"
+			value={exp?.title ?? ''}
+			placeholder="Backend developer"
+			required
+		/>
 	</div>
 	<div>
 		<label class="label" for="exp-org">Company or organization *</label>
-		<input id="exp-org" class="input" name="organization" value={exp?.organization ?? ''} placeholder="Yandex" required />
+		<input
+			id="exp-org"
+			class="input"
+			name="organization"
+			value={exp?.organization ?? ''}
+			placeholder="Yandex"
+			required
+		/>
 	</div>
 	<div class="grid grid-cols-2 gap-3">
 		<div>
@@ -75,7 +94,13 @@
 	</div>
 	<div>
 		<label class="label" for="exp-loc">Location</label>
-		<input id="exp-loc" class="input" name="location" value={exp?.location ?? ''} placeholder="Kazan, Russia" />
+		<input
+			id="exp-loc"
+			class="input"
+			name="location"
+			value={exp?.location ?? ''}
+			placeholder="Kazan, Russia"
+		/>
 	</div>
 	<label class="flex items-center gap-2 text-sm">
 		<input type="checkbox" name="current" bind:checked={current} class="size-4 accent-brand-500" />
@@ -89,7 +114,12 @@
 	</div>
 	<div>
 		<label class="label" for="exp-desc">Description</label>
-		<textarea id="exp-desc" class="input min-h-24" name="description" placeholder="What did you do, achievements, stack…">{exp?.description ?? ''}</textarea>
+		<textarea
+			id="exp-desc"
+			class="input min-h-24"
+			name="description"
+			placeholder="What did you do, achievements, stack…">{exp?.description ?? ''}</textarea
+		>
 	</div>
 	<FormActions onCancel={close} />
 </form>

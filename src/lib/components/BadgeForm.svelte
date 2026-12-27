@@ -5,7 +5,14 @@
 	import IconPicker from './IconPicker.svelte';
 
 	type Rarity = 'bronze' | 'silver' | 'gold';
-	type EditedBadge = { id: number; name: string; description: string; rarity: Rarity; svg: string; builtIn: boolean };
+	type EditedBadge = {
+		id: number;
+		name: string;
+		description: string;
+		rarity: Rarity;
+		svg: string;
+		builtIn: boolean;
+	};
 
 	/** New badge when `badge` is null. Mounted fresh every time the popup opens. */
 	let { badge = null, close }: { badge?: EditedBadge | null; close: () => void } = $props();
@@ -26,7 +33,14 @@
 	</div>
 	<div>
 		<label class="label" for="badge-desc">Description</label>
-		<input id="badge-desc" class="input" name="description" maxlength="200" value={badge?.description ?? ''} required />
+		<input
+			id="badge-desc"
+			class="input"
+			name="description"
+			maxlength="200"
+			value={badge?.description ?? ''}
+			required
+		/>
 	</div>
 	<div>
 		<label class="label" for="badge-rarity">Rarity</label>
@@ -54,7 +68,8 @@
 				class="btn-danger"
 				formaction="?/deleteBadge"
 				formnovalidate
-				onclick={(e) => !confirm(`Delete "${badge.name}" and take it from everyone?`) && e.preventDefault()}
+				onclick={(e) =>
+					!confirm(`Delete "${badge.name}" and take it from everyone?`) && e.preventDefault()}
 			>
 				Delete
 			</button>

@@ -38,8 +38,7 @@ async function sendResetCode(user: User, to: string): Promise<Channel> {
 export const actions: Actions = {
 	start: async ({ request }) => {
 		const parsed = parseForm(await request.formData(), emailForm);
-		if (!parsed.ok)
-			return fail(400, { email: asString(parsed.values.email), error: parsed.error });
+		if (!parsed.ok) return fail(400, { email: asString(parsed.values.email), error: parsed.error });
 		const email = parsed.data.email;
 
 		const user = await findUser(email);
@@ -97,7 +96,11 @@ export const actions: Actions = {
 
 		const user = await findUser(email);
 		if (!user) return err('The code is invalid or has expired');
-		const check = await verifyUserCode(user.id, 'password-reset', value(fd, 'code', text(10)) ?? null);
+		const check = await verifyUserCode(
+			user.id,
+			'password-reset',
+			value(fd, 'code', text(10)) ?? null
+		);
 		if (!check.ok) return err(check.error);
 
 		await db.transaction(async (tx) => {

@@ -11,7 +11,11 @@ const sameCity = (a: { lat: number; lng: number }, b: City) =>
  * Keeps the automatic follow row of a user in sync with their home or temporary location.
  * An existing row is updated instead of recreated, so a city the user disabled stays disabled.
  */
-export async function syncAutoFollow(userId: number, source: Exclude<FollowSource, 'manual'>, city: City | null) {
+export async function syncAutoFollow(
+	userId: number,
+	source: Exclude<FollowSource, 'manual'>,
+	city: City | null
+) {
 	const rows = await db.select().from(followedCities).where(eq(followedCities.userId, userId));
 	const current = rows.find((r) => r.source === source);
 
@@ -23,7 +27,10 @@ export async function syncAutoFollow(userId: number, source: Exclude<FollowSourc
 	const exact = rows.find((r) => sameCity(r, city));
 	if (exact) {
 		if (exact.name !== city.name)
-			await db.update(followedCities).set({ name: city.name }).where(eq(followedCities.id, exact.id));
+			await db
+				.update(followedCities)
+				.set({ name: city.name })
+				.where(eq(followedCities.id, exact.id));
 		// The same city is already followed (e.g. manually): only one row is needed.
 		if (current && current.id !== exact.id)
 			await db.delete(followedCities).where(eq(followedCities.id, current.id));
@@ -36,7 +43,10 @@ export async function syncAutoFollow(userId: number, source: Exclude<FollowSourc
 			.set({ name: city.name, lat: city.lat, lng: city.lng })
 			.where(eq(followedCities.id, current.id));
 	} else {
-		await db.insert(followedCities).values({ userId, source, ...city, enabled: true }).onConflictDoNothing();
+		await db
+			.insert(followedCities)
+			.values({ userId, source, ...city, enabled: true })
+			.onConflictDoNothing();
 	}
 }
 

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	let { title, subtitle, children }: { title: string; subtitle?: string; children: Snippet } = $props();
+	let { title, subtitle, children }: { title: string; subtitle?: string; children: Snippet } =
+		$props();
 </script>
 
 <div class="mx-auto flex min-h-[80dvh] max-w-sm flex-col justify-center">

@@ -60,7 +60,9 @@
 			<form method="POST" action="?/resend" use:enhance={submit}>
 				<input type="hidden" name="email" value={form.email} />
 				<input type="hidden" name="channel" value={channel} />
-				<button class="text-zinc-500 hover:text-zinc-800" disabled={pending}>Send the code again</button>
+				<button class="text-zinc-500 hover:text-zinc-800" disabled={pending}>
+					Send the code again
+				</button>
 			</form>
 			<span class="text-zinc-300">|</span>
 			<form method="POST" action="?/change" use:enhance={submit}>
@@ -88,7 +90,9 @@
 			<button class="btn-primary w-full" disabled={pending}>Send code</button>
 		</form>
 		<p class="mt-6 text-center text-sm text-zinc-500">
-			Remembered it? <a href="/login" class="font-semibold text-brand-600 hover:underline">Log in</a>
+			Remembered it? <a href="/login" class="font-semibold text-brand-600 hover:underline">
+				Log in
+			</a>
 		</p>
 	</AuthShell>
 {/if}

@@ -25,10 +25,14 @@
 
 <div class="mx-auto max-w-md">
 	<div class="mb-5 flex items-center gap-2 text-xs font-medium text-zinc-500">
-		<span class="flex size-5 items-center justify-center rounded-full bg-brand-500 text-white">✓</span>
+		<span class="flex size-5 items-center justify-center rounded-full bg-brand-500 text-white">
+			✓
+		</span>
 		Personal email
 		<span class="h-px flex-1 bg-zinc-200"></span>
-		<span class="flex size-5 items-center justify-center rounded-full bg-brand-500 text-white">2</span>
+		<span class="flex size-5 items-center justify-center rounded-full bg-brand-500 text-white">
+			2
+		</span>
 		Innopolis email
 	</div>
 
@@ -37,7 +41,8 @@
 			<h1 class="text-xl font-semibold">Check your Innopolis email</h1>
 			<p class="mt-1 mb-4 text-sm text-zinc-500">
 				We sent a 6-digit code to <b>{ssoEmail}</b>. Confirming it sets your IU status
-				{graduationYear ? `, class of ${graduationYear}` : ''}. Until 1 August of that year you will be shown as IU Student.
+				{graduationYear ? `, class of ${graduationYear}` : ''}. Until 1 August of that year you will
+				be shown as IU Student.
 			</p>
 			<form method="POST" action="?/verify" class="space-y-3" use:enhance={submit}>
 				<CodeInput autofocus />
@@ -56,7 +61,9 @@
 		{:else}
 			<h1 class="text-xl font-semibold">IU Alumni Verification</h1>
 			<p class="mt-1 mb-4 text-sm text-zinc-500">
-				Verify your Innopolis University email to get your IU status and graduation year on your profile. This is step 2 of registration — you can skip it and come back any time from your account.
+				Verify your Innopolis University email to get your IU status and graduation year on your
+				profile. This is step 2 of registration — you can skip it and come back any time from your
+				account.
 			</p>
 			<form method="POST" action="?/start" class="space-y-3" use:enhance={submit}>
 				<div>
@@ -91,7 +98,9 @@
 			</form>
 
 			<form method="POST" action="?/skip" class="mt-4" use:enhance={submit}>
-				<button class="btn-secondary w-full" disabled={pending}>Skip for now — I am an IU Friend</button>
+				<button class="btn-secondary w-full" disabled={pending}>
+					Skip for now — I am an IU Friend
+				</button>
 			</form>
 			<p class="mt-2 text-center text-xs text-zinc-400">
 				You can verify later in your profile: Account → IU Alumni Verification.

@@ -20,8 +20,18 @@
 
 	const links = $derived([
 		{ href: '/', label: 'Map', icon: Map, active: isMap },
-		{ href: '/events', label: 'Events', icon: CalendarDays, active: page.url.pathname.startsWith('/events') },
-		{ href: '/projects', label: 'Projects', icon: Lightbulb, active: page.url.pathname.startsWith('/projects') },
+		{
+			href: '/events',
+			label: 'Events',
+			icon: CalendarDays,
+			active: page.url.pathname.startsWith('/events')
+		},
+		{
+			href: '/projects',
+			label: 'Projects',
+			icon: Lightbulb,
+			active: page.url.pathname.startsWith('/projects')
+		},
 		{ href: '/about', label: 'About', icon: Info, active: page.url.pathname.startsWith('/about') }
 	]);
 	const adminLink = $derived({
@@ -59,7 +69,11 @@
 		style="height: var(--app-header-height); padding-top: var(--tg-inset-top);"
 	>
 		<div class="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4">
-			<a href="/" class="mr-4 flex items-center gap-2 text-lg font-bold tracking-tight" onclick={hapticTap}>
+			<a
+				href="/"
+				class="mr-4 flex items-center gap-2 text-lg font-bold tracking-tight"
+				onclick={hapticTap}
+			>
 				<img src="/favicon.png" alt="" class="size-6" /><span class="max-sm:hidden">Alumap</span>
 			</a>
 			{#if fullAccess}
@@ -70,8 +84,10 @@
 							onclick={hapticTap}
 							class="rounded-lg px-3 py-1.5 text-sm font-medium {l.active
 								? 'bg-brand-50 text-brand-700'
-								: 'text-zinc-600 hover:text-zinc-900'}">{l.label}</a
+								: 'text-zinc-600 hover:text-zinc-900'}"
 						>
+							{l.label}
+						</a>
 					{/each}
 				</nav>
 			{/if}

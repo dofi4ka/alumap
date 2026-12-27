@@ -1,7 +1,10 @@
 /** Small client-safe helpers shared by the rich text editor and the server sanitizer. */
 
 const escapeHtml = (value: string) =>
-	value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+	value.replace(
+		/[&<>"']/g,
+		(c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!
+	);
 
 /** The tags our editor produces; plain text with any of them is treated as formatted content. */
 const HTML_LIKE =

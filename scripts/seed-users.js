@@ -46,14 +46,73 @@ const places = [
 	['Sydney, Australia', -33.8678, 151.21, 1]
 ];
 
-const firstNames = ['Anna', 'Ivan', 'Oleg', 'Maria', 'Timur', 'Alina', 'Dmitry', 'Kamila', 'Ruslan', 'Eva', 'Artem', 'Dina', 'Ilya', 'Sofia', 'Marat', 'Elina', 'Nikita', 'Leysan', 'Kirill', 'Polina'];
-const lastNames = ['Smirnov', 'Ivanov', 'Khabibullin', 'Petrov', 'Garaev', 'Sokolov', 'Nurlanov', 'Volkov', 'Zakirov', 'Morozov', 'Galiev', 'Orlov'];
-const headlines = ['Backend engineer', 'ML engineer', 'Product manager', 'iOS developer', 'Data scientist', 'DevOps engineer', 'Frontend developer', 'Founder', 'Security researcher', 'PhD student'];
-const companies = ['Yandex', 'JetBrains', 'Kaspersky', 'Tinkoff', 'Sber', 'Ozon', 'Avito', 'Google', 'Booking.com', 'Revolut', 'own startup'];
+const firstNames = [
+	'Anna',
+	'Ivan',
+	'Oleg',
+	'Maria',
+	'Timur',
+	'Alina',
+	'Dmitry',
+	'Kamila',
+	'Ruslan',
+	'Eva',
+	'Artem',
+	'Dina',
+	'Ilya',
+	'Sofia',
+	'Marat',
+	'Elina',
+	'Nikita',
+	'Leysan',
+	'Kirill',
+	'Polina'
+];
+const lastNames = [
+	'Smirnov',
+	'Ivanov',
+	'Khabibullin',
+	'Petrov',
+	'Garaev',
+	'Sokolov',
+	'Nurlanov',
+	'Volkov',
+	'Zakirov',
+	'Morozov',
+	'Galiev',
+	'Orlov'
+];
+const headlines = [
+	'Backend engineer',
+	'ML engineer',
+	'Product manager',
+	'iOS developer',
+	'Data scientist',
+	'DevOps engineer',
+	'Frontend developer',
+	'Founder',
+	'Security researcher',
+	'PhD student'
+];
+const companies = [
+	'Yandex',
+	'JetBrains',
+	'Kaspersky',
+	'Tinkoff',
+	'Sber',
+	'Ozon',
+	'Avito',
+	'Google',
+	'Booking.com',
+	'Revolut',
+	'own startup'
+];
 
 const pick = (arr, i) => arr[i % arr.length];
 const nanoId = () =>
-	Array.from(crypto.randomBytes(10), (b) => '0123456789abcdefghijklmnopqrstuvwxyz'[b % 36]).join('');
+	Array.from(crypto.randomBytes(10), (b) => '0123456789abcdefghijklmnopqrstuvwxyz'[b % 36]).join(
+		''
+	);
 // nobody knows this password, demo users cannot log in
 const passwordHash = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), 12);
 

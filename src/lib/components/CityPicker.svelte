@@ -65,7 +65,10 @@
 
 <div class="relative">
 	<div class="relative">
-		<MapPin size={18} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400" />
+		<MapPin
+			size={18}
+			class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400"
+		/>
 		<input
 			{id}
 			class="input pr-9 pl-9"
@@ -83,21 +86,29 @@
 				type="button"
 				class="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-1 text-zinc-400 hover:bg-zinc-100"
 				onclick={() => ((query = ''), (selected = null), (options = []))}
-				aria-label="Clear"><X size={16} /></button
+				aria-label="Clear"
 			>
+				<X size={16} />
+			</button>
 		{/if}
 	</div>
 
 	{#if open && options.length}
-		<ul class="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-zinc-200 bg-white py-1 shadow-lg">
+		<ul
+			class="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-zinc-200 bg-white py-1 shadow-lg"
+		>
 			{#each options as o, i (o.label + o.lat)}
 				<li>
 					<button
 						type="button"
-						class="block w-full px-3.5 py-2 text-left text-sm {i === highlighted ? 'bg-brand-50' : ''}"
+						class="block w-full px-3.5 py-2 text-left text-sm {i === highlighted
+							? 'bg-brand-50'
+							: ''}"
 						onmousedown={(e) => e.preventDefault()}
-						onclick={() => choose(o)}>{o.label}</button
+						onclick={() => choose(o)}
 					>
+						{o.label}
+					</button>
 				</li>
 			{/each}
 		</ul>

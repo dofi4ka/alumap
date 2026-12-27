@@ -1,7 +1,15 @@
 import { error, fail, type ActionFailure } from '@sveltejs/kit';
 import { and, asc, eq, inArray, ne } from 'drizzle-orm';
 import { z } from 'zod';
-import { db, eventOrganizers, eventParticipants, events, users, type Event, type User } from './db/index.ts';
+import {
+	db,
+	eventOrganizers,
+	eventParticipants,
+	events,
+	users,
+	type Event,
+	type User
+} from './db/index.ts';
 import { city, dateTime, integer, list, parseForm, required, text } from './validation.ts';
 import { publicId } from './ids.ts';
 import { deleteImage, saveImage } from './images.ts';

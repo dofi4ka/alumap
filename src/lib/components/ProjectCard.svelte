@@ -31,7 +31,9 @@
 			class="size-20 shrink-0 rounded-xl bg-zinc-100 object-cover sm:size-24"
 		/>
 	{:else}
-		<div class="flex size-20 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500 sm:size-24">
+		<div
+			class="flex size-20 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500 sm:size-24"
+		>
 			<Lightbulb size={28} />
 		</div>
 	{/if}
@@ -46,7 +48,9 @@
 			</div>
 		{/if}
 		{#if project.status === 'pending'}
-			<span class="mt-1.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+			<span
+				class="mt-1.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
+			>
 				Waiting for review
 			</span>
 		{/if}

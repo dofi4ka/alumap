@@ -9,7 +9,13 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const { project, canEdit } = await getProject(params.id, locals.user!);
 	const owner = (
 		await db
-			.select({ id: users.id, nanoId: users.nanoId, firstName: users.firstName, lastName: users.lastName, avatarId: users.avatarId })
+			.select({
+				id: users.id,
+				nanoId: users.nanoId,
+				firstName: users.firstName,
+				lastName: users.lastName,
+				avatarId: users.avatarId
+			})
 			.from(users)
 			.where(eq(users.id, project.ownerId))
 	)[0]!;

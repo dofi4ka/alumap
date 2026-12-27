@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	let {
-		name = 'code',
-		autofocus = false
-	}: { name?: string; autofocus?: boolean } = $props();
+	let { name = 'code', autofocus = false }: { name?: string; autofocus?: boolean } = $props();
 
 	const LENGTH = 6;
 	let digits = $state<string[]>(Array(LENGTH).fill(''));
@@ -17,7 +14,10 @@
 
 	/** Writes a whole code (typed into one box, pasted or autofilled) starting at `start`. */
 	function fill(value: string, start = 0) {
-		const chars = value.replace(/\D/g, '').slice(0, LENGTH - start).split('');
+		const chars = value
+			.replace(/\D/g, '')
+			.slice(0, LENGTH - start)
+			.split('');
 		if (!chars.length) return;
 		const next = [...digits];
 		for (let i = 0; i < chars.length; i++) next[start + i] = chars[i];

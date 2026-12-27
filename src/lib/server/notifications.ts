@@ -1,13 +1,6 @@
 import { and, eq, ne, sql } from 'drizzle-orm';
 import { formatEventDate } from '#lib/format.ts';
-import {
-	db,
-	followedCities,
-	notifications,
-	users,
-	type Event,
-	type User
-} from './db/index.ts';
+import { db, followedCities, notifications, users, type Event, type User } from './db/index.ts';
 import { env } from './env.ts';
 import { sendNotificationEmail } from './email.ts';
 import {
@@ -45,19 +38,13 @@ export const movementMessage = (
 
 // Telegram notifications are HTML, so user-provided names, cities and titles stay safe.
 const escapeHtml = (value: string) =>
-	value
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
+	value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const isAbsoluteUrl = (url: string) => /^https?:\/\//.test(url);
 
 /** The actor's name as an inline link; falls back to plain text when MINIAPP_URL is missing. */
 const nameLink = (name: string, link: string) =>
-	isAbsoluteUrl(link)
-		? `<a href="${escapeHtml(link)}">${escapeHtml(name)}</a>`
-		: escapeHtml(name);
+	isAbsoluteUrl(link) ? `<a href="${escapeHtml(link)}">${escapeHtml(name)}</a>` : escapeHtml(name);
 
 const movementTelegramText = (
 	actor: Pick<User, 'firstName' | 'lastName'>,
@@ -113,8 +100,7 @@ async function nearbyFollowers(city: City, excludeUserId?: number) {
 		if (distance > NEAR_CITY_KM) continue;
 		const previous = followers.get(row.userId);
 		if (previous && previous.distance <= distance) continue;
-		const direct =
-			normalizeCityName(row.cityName) === normalizeCityName(city.name) || distance < 1;
+		const direct = normalizeCityName(row.cityName) === normalizeCityName(city.name) || distance < 1;
 		followers.set(row.userId, {
 			email: row.email,
 			telegramId: row.telegramId,

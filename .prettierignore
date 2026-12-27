@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules
+.svelte-kit
+build
+coverage
+
+# Generated / binary-ish assets
+pnpm-lock.yaml
+drizzle
+assets/cities.csv
+docs
+static
+
+# Local data
+data
+.tmp
+.env
+.env.*

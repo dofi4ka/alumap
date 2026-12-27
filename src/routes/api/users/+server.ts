@@ -10,13 +10,23 @@ export const GET: RequestHandler = async ({ url }) => {
 	const pattern = `%${q.replace(/[%_]/g, '')}%`;
 	return json(
 		await db
-			.select({ id: users.id, nanoId: users.nanoId, firstName: users.firstName, lastName: users.lastName, avatarId: users.avatarId })
+			.select({
+				id: users.id,
+				nanoId: users.nanoId,
+				firstName: users.firstName,
+				lastName: users.lastName,
+				avatarId: users.avatarId
+			})
 			.from(users)
 			.where(
 				and(
 					eq(users.isApproved, true),
 					eq(users.isBanned, false),
-					or(like(users.firstName, pattern), like(users.lastName, pattern), like(sql`${users.firstName} || ' ' || ${users.lastName}`, pattern))
+					or(
+						like(users.firstName, pattern),
+						like(users.lastName, pattern),
+						like(sql`${users.firstName} || ' ' || ${users.lastName}`, pattern)
+					)
 				)
 			)
 			.limit(10)

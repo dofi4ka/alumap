@@ -13,7 +13,13 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 
 	const owner = (
 		await db
-			.select({ id: users.id, nanoId: users.nanoId, firstName: users.firstName, lastName: users.lastName, avatarId: users.avatarId })
+			.select({
+				id: users.id,
+				nanoId: users.nanoId,
+				firstName: users.firstName,
+				lastName: users.lastName,
+				avatarId: users.avatarId
+			})
 			.from(users)
 			.where(eq(users.id, event.ownerId))
 	)[0]!;
@@ -63,13 +69,18 @@ export const actions: Actions = {
 			(await isOrganizer(event, locals.user!.id))
 		)
 			error(400, 'Cannot join this event');
-		await db.insert(eventParticipants).values({ eventId: event.id, userId: locals.user!.id }).onConflictDoNothing();
+		await db
+			.insert(eventParticipants)
+			.values({ eventId: event.id, userId: locals.user!.id })
+			.onConflictDoNothing();
 	},
 	leave: async ({ params, locals }) => {
 		const { event } = await getEvent(params.id, locals.user!);
 		await db
 			.delete(eventParticipants)
-			.where(and(eq(eventParticipants.eventId, event.id), eq(eventParticipants.userId, locals.user!.id)));
+			.where(
+				and(eq(eventParticipants.eventId, event.id), eq(eventParticipants.userId, locals.user!.id))
+			);
 	},
 	publish: async (e) => {
 		await publishEvent((await adminEvent(e)).id);
