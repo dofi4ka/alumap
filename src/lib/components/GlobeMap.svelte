@@ -77,8 +77,7 @@
 
 	// ---------- popups ----------
 
-	const esc = (s: string) =>
-		s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+	const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 	function popupItem(p: MapFeatureProps) {
 		const href = p.kind === 'user' ? `/u/${p.id}` : `/events/${p.id}`;
@@ -169,7 +168,10 @@
 				const feature = e.features![0];
 				const source = map.getSource('points') as GeoJSONSource;
 				const clusterId = feature.properties.cluster_id;
-				const coords = (feature.geometry as { coordinates: number[] }).coordinates as [number, number];
+				const coords = (feature.geometry as { coordinates: number[] }).coordinates as [
+					number,
+					number
+				];
 				map.easeTo({ center: coords, zoom: await source.getClusterExpansionZoom(clusterId) });
 			});
 

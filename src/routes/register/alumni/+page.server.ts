@@ -6,7 +6,12 @@ import { isValidGraduationYear, maxGraduationYear } from '#lib/iu-status.ts';
 import { db, users } from '#lib/server/db/index.ts';
 import { sendVerificationCode } from '#lib/server/email.ts';
 import { asString, email, integer, parseForm, text, value } from '#lib/server/validation.ts';
-import { deleteUserCode, findUserCode, issueUserCode, verifyUserCode } from '#lib/server/user-codes.ts';
+import {
+	deleteUserCode,
+	findUserCode,
+	issueUserCode,
+	verifyUserCode
+} from '#lib/server/user-codes.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 const alumniForm = z.object({
@@ -26,7 +31,6 @@ export const load: PageServerLoad = ({ locals }) => {
 	if (user.ssoEmail) redirect(303, `/u/${user.nanoId}`);
 	return { graduationYear: user.graduationYear };
 };
-
 
 export const actions: Actions = {
 	start: async ({ request, locals }) => {

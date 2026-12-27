@@ -47,7 +47,12 @@ for (const u of old.prepare('SELECT * FROM users').all()) {
 		const url = /^https?:\/\//i.test(u.website) ? u.website : `https://${u.website}`;
 		await sql`insert into social_links (user_id, url) values (${rows[0].id}, ${url})`;
 	}
-	if (rows.length && u.location_string && u.location_latitude != null && u.location_longitude != null) {
+	if (
+		rows.length &&
+		u.location_string &&
+		u.location_latitude != null &&
+		u.location_longitude != null
+	) {
 		await sql`
 			insert into followed_cities (user_id, name, lat, lng, source, enabled)
 			values (${rows[0].id}, ${u.location_string}, ${u.location_latitude}, ${u.location_longitude}, 'location', true)

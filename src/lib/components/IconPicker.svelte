@@ -32,7 +32,8 @@
 	// only a picked icon replaces the bound svg, so editing keeps the current icon until then
 	$effect(() => {
 		const d = data[selected];
-		if (d) svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${d.width} ${d.height}">${d.body}</svg>`;
+		if (d)
+			svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${d.width} ${d.height}">${d.body}</svg>`;
 	});
 	let timer: ReturnType<typeof setTimeout>;
 	let controller: AbortController | undefined;
@@ -51,17 +52,24 @@
 		loading = true;
 		try {
 			const found: string[] =
-				(await fetch(`https://api.iconify.design/search?query=${encodeURIComponent(query.trim())}&limit=64`, { signal })
-					.then((r) => r.json())).icons ?? [];
+				(
+					await fetch(
+						`https://api.iconify.design/search?query=${encodeURIComponent(query.trim())}&limit=64`,
+						{ signal }
+					).then((r) => r.json())
+				).icons ?? [];
 
 			const byPrefix = Map.groupBy(found, (icon) => icon.split(':')[0]);
 			const loaded: Record<string, IconData> = {};
 			await Promise.all(
 				[...byPrefix].map(async ([prefix, list]) => {
 					const names = list.map((icon) => icon.split(':')[1]);
-					const set: IconSet = await fetch(`https://api.iconify.design/${prefix}.json?icons=${names.join(',')}`, {
-						signal
-					}).then((r) => r.json());
+					const set: IconSet = await fetch(
+						`https://api.iconify.design/${prefix}.json?icons=${names.join(',')}`,
+						{
+							signal
+						}
+					).then((r) => r.json());
 					for (const n of names) {
 						const icon = set.icons[n] ?? set.icons[set.aliases?.[n]?.parent ?? ''];
 						if (icon)
@@ -85,24 +93,42 @@
 {#snippet iconSvg(icon: string, cls: string)}
 	{@const d = data[icon]}
 	<!-- monochrome icons use currentColor, so the rarity color is just CSS -->
-	<svg viewBox="0 0 {d.width} {d.height}" class={cls} style="color:{rarityColors[rarity]}" aria-label={icon}>
+	<svg
+		viewBox="0 0 {d.width} {d.height}"
+		class={cls}
+		style="color:{rarityColors[rarity]}"
+		aria-label={icon}
+	>
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- SVG body comes from the Iconify API -->
 		{@html d.body}
 	</svg>
 {/snippet}
 
 <div class="space-y-2">
 	<div class="relative">
-		<Search size={18} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400" />
-		<input class="input pl-9" bind:value={query} oninput={onInput} placeholder="Search icons, e.g. rocket" autocomplete="off" />
+		<Search
+			size={18}
+			class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-400"
+		/>
+		<input
+			class="input pl-9"
+			bind:value={query}
+			oninput={onInput}
+			placeholder="Search icons, e.g. rocket"
+			autocomplete="off"
+		/>
 	</div>
 	{#if icons.length}
-		<div class="grid max-h-56 grid-cols-8 gap-1 overflow-auto rounded-xl border border-zinc-200 p-2">
+		<div
+			class="grid max-h-56 grid-cols-8 gap-1 overflow-auto rounded-xl border border-zinc-200 p-2"
+		>
 			{#each icons as icon (icon)}
 				<button
 					type="button"
 					title={icon}
 					onclick={() => (selected = icon)}
-					class="flex aspect-square items-center justify-center rounded-lg hover:bg-zinc-100 {selected === icon
+					class="flex aspect-square items-center justify-center rounded-lg hover:bg-zinc-100 {selected ===
+					icon
 						? 'bg-brand-50 ring-2 ring-brand-500'
 						: ''}"
 				>

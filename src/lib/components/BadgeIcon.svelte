@@ -6,7 +6,12 @@
 		rarity,
 		size = 48,
 		locked = false
-	}: { svg: string; rarity: 'bronze' | 'silver' | 'gold'; size?: number; locked?: boolean } = $props();
+	}: {
+		svg: string;
+		rarity: 'bronze' | 'silver' | 'gold';
+		size?: number;
+		locked?: boolean;
+	} = $props();
 
 	const colors = {
 		bronze: 'bg-orange-100 text-orange-700 ring-orange-300',
@@ -18,10 +23,12 @@
 <!-- svg comes from iconify (built-in badges or fetched by the server from api.iconify.design) -->
 <span class="relative inline-flex shrink-0" style="width:{size}px;height:{size}px">
 	<span
-		class="inline-flex size-full items-center justify-center rounded-full [&>svg]:size-[55%] {size >= 56 ? 'ring-4' : 'ring-2'} {locked
-			? 'bg-zinc-100 text-zinc-400 ring-zinc-200 opacity-70'
-			: colors[rarity]}"
+		class="inline-flex size-full items-center justify-center rounded-full [&>svg]:size-[55%] {size >=
+		56
+			? 'ring-4'
+			: 'ring-2'} {locked ? 'bg-zinc-100 text-zinc-400 ring-zinc-200 opacity-70' : colors[rarity]}"
 	>
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- built-in or server-fetched icon SVG -->
 		{@html svg}
 	</span>
 	{#if locked}

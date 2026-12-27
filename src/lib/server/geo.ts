@@ -31,8 +31,7 @@ export function distanceKm(a: City, b: City) {
 	const dLat = rad(b.lat - a.lat);
 	const dLng = rad(b.lng - a.lng);
 	const h =
-		Math.sin(dLat / 2) ** 2 +
-		Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+		Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
 	return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
@@ -43,9 +42,8 @@ export const normalizeCityName = (name: string) =>
 		.trim()
 		.toLowerCase();
 
-export const isTemporaryActive = (
-	u: Pick<UserLocationFields, 'temporaryLocationExpiresAt'>
-) => !!u.temporaryLocationExpiresAt && u.temporaryLocationExpiresAt.getTime() > Date.now();
+export const isTemporaryActive = (u: Pick<UserLocationFields, 'temporaryLocationExpiresAt'>) =>
+	!!u.temporaryLocationExpiresAt && u.temporaryLocationExpiresAt.getTime() > Date.now();
 
 /** The location a user is actually shown at: temporary location shadows the main one while active. */
 export function effectiveLocation(u: UserLocationFields): EffectiveLocation | null {

@@ -6,7 +6,10 @@ import type { LayoutServerLoad } from './$types';
 export const load: LayoutServerLoad = async ({ locals }) => {
 	const u = locals.user;
 	const unread = u
-		? await db.$count(notifications, and(eq(notifications.userId, u.id), isNull(notifications.readAt)))
+		? await db.$count(
+				notifications,
+				and(eq(notifications.userId, u.id), isNull(notifications.readAt))
+			)
 		: 0;
 	// the profile reminder lives only in the bell, but it should make the bell light up
 	const reminder = u ? !(await hasProfilePro(u.id)) : false;

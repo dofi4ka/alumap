@@ -39,7 +39,12 @@ export const value = <S extends z.ZodType>(fd: FormData, key: string, schema: S)
 	schema.safeParse(formValues(fd)[key]).data as z.output<S> | undefined;
 
 /** Trimmed text capped at `max`; blank becomes null. */
-export const text = (max = 200) => z.string().trim().default('').transform((v) => v.slice(0, max) || null);
+export const text = (max = 200) =>
+	z
+		.string()
+		.trim()
+		.default('')
+		.transform((v) => v.slice(0, max) || null);
 
 /** Text that must be filled in. */
 export const required = (max: number, message: string) =>
@@ -47,7 +52,10 @@ export const required = (max: number, message: string) =>
 
 /** Whole number; blank or invalid becomes null. */
 export const integer = z
-	.preprocess((v) => (typeof v === 'string' && v.trim() ? Number(v) : null), z.number().int().nullable())
+	.preprocess(
+		(v) => (typeof v === 'string' && v.trim() ? Number(v) : null),
+		z.number().int().nullable()
+	)
 	.catch(null);
 
 /** Checkbox or hidden switch value. */
@@ -60,7 +68,11 @@ export const list = <S extends z.ZodType>(item: S) =>
 /** Trimmed, lowercased email address. */
 export const email = z.preprocess(
 	(v) => (typeof v === 'string' ? v : ''),
-	z.string().trim().toLowerCase().regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, 'Enter a valid email')
+	z
+		.string()
+		.trim()
+		.toLowerCase()
+		.regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, 'Enter a valid email')
 );
 
 /** One of the allowed values; anything else becomes the fallback. */

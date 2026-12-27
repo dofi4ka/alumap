@@ -47,15 +47,37 @@
 >
 	<div class="sm:col-start-1">
 		<label class="label" for="pr-title">Title *</label>
-		<input id="pr-title" class="input" name="title" value={project?.title ?? ''} maxlength="120" placeholder="Scholarship for IU students" required />
+		<input
+			id="pr-title"
+			class="input"
+			name="title"
+			value={project?.title ?? ''}
+			maxlength="120"
+			placeholder="Scholarship for IU students"
+			required
+		/>
 	</div>
 	<div class="sm:col-start-1">
 		<label class="label" for="pr-url">Donation link</label>
-		<input id="pr-url" class="input" name="donationUrl" value={project?.donationUrl ?? ''} placeholder="https://boosty.to/…" />
+		<input
+			id="pr-url"
+			class="input"
+			name="donationUrl"
+			value={project?.donationUrl ?? ''}
+			placeholder="https://boosty.to/…"
+		/>
 	</div>
 	<div class="sm:col-start-1">
 		<label class="label" for="pr-goal">Fundraising goal, ₽</label>
-		<input id="pr-goal" class="input" type="number" min="0" name="fundraisingGoal" value={project?.fundraisingGoal ?? ''} placeholder="No goal" />
+		<input
+			id="pr-goal"
+			class="input"
+			type="number"
+			min="0"
+			name="fundraisingGoal"
+			value={project?.fundraisingGoal ?? ''}
+			placeholder="No goal"
+		/>
 	</div>
 
 	<div class="flex flex-col gap-2 sm:col-start-2 sm:row-span-3 sm:row-start-1">
@@ -65,7 +87,9 @@
 			{#if preview && !removeImage}
 				<img src={preview} alt="" class="absolute inset-0 size-full object-cover" />
 			{:else}
-				<span class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-zinc-500">
+				<span
+					class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-zinc-500"
+				>
 					<ImagePlus size={28} />Add a cover picture
 				</span>
 			{/if}
@@ -73,7 +97,12 @@
 		</label>
 		{#if preview && project?.imageId}
 			<label class="flex items-center gap-2 text-sm text-zinc-600">
-				<input type="checkbox" name="removeImage" bind:checked={removeImage} class="size-4 accent-brand-500" /> Remove picture
+				<input
+					type="checkbox"
+					name="removeImage"
+					bind:checked={removeImage}
+					class="size-4 accent-brand-500"
+				/> Remove picture
 			</label>
 		{/if}
 	</div>

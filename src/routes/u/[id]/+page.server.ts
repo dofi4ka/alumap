@@ -129,7 +129,11 @@ async function userBadgeList(userId: number) {
 			.from(badges)
 			.leftJoin(
 				userBadges,
-				and(eq(userBadges.badgeId, badges.id), eq(userBadges.userId, userId), eq(userBadges.removed, false))
+				and(
+					eq(userBadges.badgeId, badges.id),
+					eq(userBadges.userId, userId),
+					eq(userBadges.removed, false)
+				)
 			)
 			.orderBy(
 				sql`${userBadges.grantedAt} is null`,
@@ -156,31 +160,44 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	// private contact details only for the owner and admins
 	const canSeePrivate = isSelf || me.isAdmin;
 
-	const [userExperiences, badgeList, skillRows, socialRows, referralRows, followRows] = await Promise.all([
-		db
-			.select()
-			.from(experiences)
-			.where(eq(experiences.userId, u.id))
-			.orderBy(sql`${experiences.endDate} is not null`, desc(experiences.endDate), desc(experiences.startDate)),
-		userBadgeList(u.id),
-		db.select({ name: skills.name }).from(skills).where(eq(skills.userId, u.id)).orderBy(asc(skills.name)),
-		db.select({ url: socialLinks.url }).from(socialLinks).where(eq(socialLinks.userId, u.id)).orderBy(asc(socialLinks.id)),
-		db
-			.select({
-				id: referrals.id,
-				company: referrals.company,
-				kind: referrals.kind,
-				url: referrals.url
-			})
-			.from(referrals)
-			.where(eq(referrals.userId, u.id))
-			.orderBy(asc(referrals.id)),
-		db
-			.select()
-			.from(followedCities)
-			.where(eq(followedCities.userId, u.id))
-			.orderBy(desc(followedCities.enabled), asc(followedCities.createdAt))
-	]);
+	const [userExperiences, badgeList, skillRows, socialRows, referralRows, followRows] =
+		await Promise.all([
+			db
+				.select()
+				.from(experiences)
+				.where(eq(experiences.userId, u.id))
+				.orderBy(
+					sql`${experiences.endDate} is not null`,
+					desc(experiences.endDate),
+					desc(experiences.startDate)
+				),
+			userBadgeList(u.id),
+			db
+				.select({ name: skills.name })
+				.from(skills)
+				.where(eq(skills.userId, u.id))
+				.orderBy(asc(skills.name)),
+			db
+				.select({ url: socialLinks.url })
+				.from(socialLinks)
+				.where(eq(socialLinks.userId, u.id))
+				.orderBy(asc(socialLinks.id)),
+			db
+				.select({
+					id: referrals.id,
+					company: referrals.company,
+					kind: referrals.kind,
+					url: referrals.url
+				})
+				.from(referrals)
+				.where(eq(referrals.userId, u.id))
+				.orderBy(asc(referrals.id)),
+			db
+				.select()
+				.from(followedCities)
+				.where(eq(followedCities.userId, u.id))
+				.orderBy(desc(followedCities.enabled), asc(followedCities.createdAt))
+		]);
 
 	const copies =
 		referralRows.length > 0
@@ -189,7 +206,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 					.from(referralCopies)
 					.where(
 						and(
-							inArray(referralCopies.referralId, referralRows.map((r) => r.id)),
+							inArray(
+								referralCopies.referralId,
+								referralRows.map((r) => r.id)
+							),
 							// never count the profile owner's own copies
 							ne(referralCopies.userId, u.id)
 						)
@@ -228,9 +248,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			ssoEmail: canSeePrivate ? u.ssoEmail : null,
 			location: effective,
 			homeLocation: homeLocation(u),
-			temporaryLocation: temp && u.temporaryLocationExpiresAt
-				? { ...temp, expiresAt: u.temporaryLocationExpiresAt }
-				: null,
+			temporaryLocation:
+				temp && u.temporaryLocationExpiresAt
+					? { ...temp, expiresAt: u.temporaryLocationExpiresAt }
+					: null,
 			// private stuff only for the owner and admins
 			email: canSeePrivate ? u.email : null,
 			isApproved: u.isApproved,
@@ -356,7 +377,16 @@ export const actions: Actions = {
 		if (endDate && endDate.padEnd(7, '-12') < startDate.padEnd(7, '-01'))
 			return fail(400, { error: 'End date is before start date' });
 
-		const row = { title, organization, location, locationType, employmentType, startDate, endDate, description };
+		const row = {
+			title,
+			organization,
+			location,
+			locationType,
+			employmentType,
+			startDate,
+			endDate,
+			description
+		};
 		if (id) {
 			await db
 				.update(experiences)
@@ -370,7 +400,10 @@ export const actions: Actions = {
 	deleteExperience: async (event) => {
 		const target = await editable(event);
 		const id = value(await event.request.formData(), 'id', integer);
-		if (id) await db.delete(experiences).where(and(eq(experiences.id, id), eq(experiences.userId, target.id)));
+		if (id)
+			await db
+				.delete(experiences)
+				.where(and(eq(experiences.id, id), eq(experiences.userId, target.id)));
 	},
 
 	addSkill: async (event) => {
@@ -385,7 +418,8 @@ export const actions: Actions = {
 	removeSkill: async (event) => {
 		const target = await editable(event);
 		const name = value(await event.request.formData(), 'name', required(40, 'Name is required'));
-		if (name) await db.delete(skills).where(and(eq(skills.userId, target.id), eq(skills.name, name)));
+		if (name)
+			await db.delete(skills).where(and(eq(skills.userId, target.id), eq(skills.name, name)));
 	},
 
 	saveReferral: async (event) => {
@@ -435,7 +469,11 @@ export const actions: Actions = {
 		const fd = await event.request.formData();
 		const loc = parseForm(fd, city);
 		if (!loc.ok) return fail(400, { error: loc.error });
-		const result = await setTemporaryLocation(target.id, loc.data, value(fd, 'duration', text(10)) ?? '');
+		const result = await setTemporaryLocation(
+			target.id,
+			loc.data,
+			value(fd, 'duration', text(10)) ?? ''
+		);
 		if (!result.ok) return fail(400, { error: result.error });
 	},
 
@@ -487,16 +525,14 @@ export const actions: Actions = {
 		const me = await selfOnly(event);
 		const id = value(await event.request.formData(), 'id', integer);
 		if (id)
-			await db
-				.delete(followedCities)
-				.where(
-					and(
-						eq(followedCities.id, id),
-						eq(followedCities.userId, me.id),
-						// automatically followed home/temporary cities cannot be deleted
-						eq(followedCities.source, 'manual')
-					)
-				);
+			await db.delete(followedCities).where(
+				and(
+					eq(followedCities.id, id),
+					eq(followedCities.userId, me.id),
+					// automatically followed home/temporary cities cannot be deleted
+					eq(followedCities.source, 'manual')
+				)
+			);
 	},
 
 	changeEmail: async ({ request, locals, params }) => {
@@ -505,9 +541,11 @@ export const actions: Actions = {
 		const parsed = parseForm(await request.formData(), emailForm);
 		if (!parsed.ok) return fail(400, { error: parsed.error, step: 'email' });
 		const email = parsed.data.email;
-		if (email === me.email) return fail(400, { error: 'This is already your main email', step: 'email' });
+		if (email === me.email)
+			return fail(400, { error: 'This is already your main email', step: 'email' });
 		const taken = (await db.select({ id: users.id }).from(users).where(eq(users.email, email)))[0];
-		if (taken) return fail(400, { error: 'This email is already used by another account', step: 'email' });
+		if (taken)
+			return fail(400, { error: 'This email is already used by another account', step: 'email' });
 
 		const code = await issueUserCode({ userId: me.id, purpose: 'email-change', email });
 		try {

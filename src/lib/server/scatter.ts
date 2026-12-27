@@ -9,7 +9,8 @@ const KM_PER_DEG = 111.32;
 /** Deterministic pseudo random numbers in [0, 1) from a string seed. */
 function random(seed: string) {
 	let counter = 0;
-	return () => crypto.createHash('sha256').update(`${seed}:${counter++}`).digest().readUInt32BE(0) / 2 ** 32;
+	return () =>
+		crypto.createHash('sha256').update(`${seed}:${counter++}`).digest().readUInt32BE(0) / 2 ** 32;
 }
 
 /** `key` must be unique among all items, e.g. "user:12" / "event:3". */
@@ -22,7 +23,9 @@ type Located = { key: string; lat: number; lng: number };
  * A seeded jitter keeps it from looking like a grid. The seed depends on the city and its members,
  * so the same data always gives the same positions.
  */
-export function scatterInCities<T extends Located>(items: T[]): (T & { lat: number; lng: number })[] {
+export function scatterInCities<T extends Located>(
+	items: T[]
+): (T & { lat: number; lng: number })[] {
 	const groups = Map.groupBy(items, (i) => `${i.lat},${i.lng}`);
 	return [...groups.values()].flatMap((group) => {
 		const { lat, lng } = group[0];
@@ -33,7 +36,7 @@ export function scatterInCities<T extends Located>(items: T[]): (T & { lat: numb
 		const n = members.length;
 		const rand = random(`${lat},${lng}|${members.map((m) => m.key).join(',')}`);
 		const rotation = rand() * 2 * Math.PI;
-		const jitter = 0.35 * radiusKm / Math.sqrt(n); // fraction of spacing between neighbours
+		const jitter = (0.35 * radiusKm) / Math.sqrt(n); // fraction of spacing between neighbours
 
 		return members.map((m, k) => {
 			const r = radiusKm * Math.sqrt((k + 0.5) / n);

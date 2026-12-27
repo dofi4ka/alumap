@@ -1,4 +1,8 @@
-const monthFmt = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const monthFmt = new Intl.DateTimeFormat('en', {
+	month: 'short',
+	year: 'numeric',
+	timeZone: 'UTC'
+});
 
 /** Month names for selects, index 0 = January */
 export const monthNames = Array.from({ length: 12 }, (_, i) =>
@@ -17,7 +21,9 @@ export function formatDuration(start: string, end: string | null) {
 	const months = Math.max(1, (ey - sy) * 12 + (em - sm) + 1);
 	const y = Math.floor(months / 12);
 	const m = months % 12;
-	return [y && `${y} yr${y > 1 ? 's' : ''}`, m && `${m} mo${m > 1 ? 's' : ''}`].filter(Boolean).join(' ');
+	return [y && `${y} yr${y > 1 ? 's' : ''}`, m && `${m} mo${m > 1 ? 's' : ''}`]
+		.filter(Boolean)
+		.join(' ');
 }
 
 /** "2026-05-23T11:00" (venue local time) -> "Sat, May 23, 2026 - 11:00" */
@@ -40,7 +46,8 @@ export function formatEventDate(s: string) {
 export const isPastEvent = (startsAt: string) =>
 	new Date(`${startsAt}:00Z`).getTime() < Date.now() - 24 * 3600 * 1000;
 
-export const formatCost = (cost: number | null) => (cost ? `${cost.toLocaleString('ru')} ₽` : 'Free');
+export const formatCost = (cost: number | null) =>
+	cost ? `${cost.toLocaleString('ru')} ₽` : 'Free';
 
 export const locationTypes = { onsite: 'On-site', hybrid: 'Hybrid', remote: 'Remote' } as const;
 export const employmentTypes = {

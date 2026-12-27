@@ -101,15 +101,9 @@ export function startBot() {
 			);
 			return;
 		}
-		await ctx.reply(
-			'📍 Send me your current location and I will find the nearest city.',
-			{
-				reply_markup: new Keyboard()
-					.requestLocation('📡 Send my location')
-					.resized()
-					.oneTime()
-			}
-		);
+		await ctx.reply('📍 Send me your current location and I will find the nearest city.', {
+			reply_markup: new Keyboard().requestLocation('📡 Send my location').resized().oneTime()
+		});
 	});
 
 	bot.on('message:location', async (ctx) => {
@@ -125,10 +119,9 @@ export function startBot() {
 		const { latitude, longitude } = ctx.message.location;
 		const city = nearestCity(latitude, longitude);
 		pendingLocations.set(from.id, { city, expiresAt: Date.now() + PENDING_TTL });
-		await ctx.reply(
-			`📍 You are near ${city.name}, ${city.country}.\n\n${durationHelp}`,
-			{ reply_markup: durationKeyboard() }
-		);
+		await ctx.reply(`📍 You are near ${city.name}, ${city.country}.\n\n${durationHelp}`, {
+			reply_markup: durationKeyboard()
+		});
 	});
 
 	bot.callbackQuery(/^temp:(.+)$/, async (ctx) => {
@@ -156,7 +149,8 @@ export function startBot() {
 
 	bot.catch((err) => console.error('[telegram]', err));
 
-	bot.init()
+	bot
+		.init()
 		.then(async () => {
 			if (env.miniappUrl.startsWith('https://')) {
 				await bot.api.setChatMenuButton({
@@ -233,7 +227,10 @@ async function linkAccount(token: string, telegramId: number, username: string |
 	await db.transaction(async (tx) => {
 		await tx.delete(telegramLinkTokens).where(eq(telegramLinkTokens.userId, row.userId));
 		// a telegram account may be linked to one user only
-		await tx.update(users).set({ telegramId: null, telegramUsername: null }).where(eq(users.telegramId, telegramId));
+		await tx
+			.update(users)
+			.set({ telegramId: null, telegramUsername: null })
+			.where(eq(users.telegramId, telegramId));
 		await tx
 			.update(users)
 			.set({ telegramId, telegramUsername: username ?? null })

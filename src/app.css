@@ -24,11 +24,11 @@
 		--tg-controls-inset-top: var(--tg-viewport-content-safe-area-inset-top, 0px);
 		--tg-inset-top: calc(
 			max(env(safe-area-inset-top, 0px), var(--tg-viewport-safe-area-inset-top, 0px)) +
-			var(--tg-controls-inset-top)
+				var(--tg-controls-inset-top)
 		);
 		--tg-inset-bottom: calc(
 			max(env(safe-area-inset-bottom, 0px), var(--tg-viewport-safe-area-inset-bottom, 0px)) +
-			var(--tg-viewport-content-safe-area-inset-bottom, 0px)
+				var(--tg-viewport-content-safe-area-inset-bottom, 0px)
 		);
 		--app-header-height: calc(3.5rem + var(--tg-inset-top));
 	}

@@ -52,17 +52,34 @@
 			};
 		}}
 	>
-		<input class="input" type="email" name="email" placeholder="Main email" autocomplete="email" value={form?.email ?? ''} required />
-		<PasswordInput name="password" placeholder="Password" autocomplete="current-password" required />
+		<input
+			class="input"
+			type="email"
+			name="email"
+			placeholder="Main email"
+			autocomplete="email"
+			value={form?.email ?? ''}
+			required
+		/>
+		<PasswordInput
+			name="password"
+			placeholder="Password"
+			autocomplete="current-password"
+			required
+		/>
 		{#if form?.error}<p class="error-box">{form.error}</p>{/if}
 		<button class="btn-primary w-full" disabled={pending}>Log in</button>
 	</form>
 
 	<p class="mt-3 text-center text-sm">
-		<a href="/forgot-password" class="font-medium text-zinc-500 hover:text-zinc-800">Forgot password?</a>
+		<a href="/forgot-password" class="font-medium text-zinc-500 hover:text-zinc-800">
+			Forgot password?
+		</a>
 	</p>
 
 	<p class="mt-6 text-center text-sm text-zinc-500">
-		New here? <a href="/register" class="font-semibold text-brand-600 hover:underline">Create an account</a>
+		New here? <a href="/register" class="font-semibold text-brand-600 hover:underline">
+			Create an account
+		</a>
 	</p>
 </AuthShell>

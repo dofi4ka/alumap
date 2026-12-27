@@ -9,7 +9,8 @@ export const CODE_LENGTH = 6;
 
 export type CodePurpose = 'password-reset' | 'sso-verify' | 'email-change';
 
-export const randomCode = () => crypto.randomInt(0, 1_000_000).toString().padStart(CODE_LENGTH, '0');
+export const randomCode = () =>
+	crypto.randomInt(0, 1_000_000).toString().padStart(CODE_LENGTH, '0');
 
 /** Stores a fresh code for the user and returns it. Existing code of the same purpose is replaced. */
 export async function issueUserCode(options: {
@@ -53,11 +54,14 @@ export const findUserCode = async (userId: number, purpose: CodePurpose) =>
 	)[0] ?? null;
 
 export const deleteUserCode = async (userId: number, purpose: CodePurpose) => {
-	await db.delete(userCodes).where(and(eq(userCodes.userId, userId), eq(userCodes.purpose, purpose)));
+	await db
+		.delete(userCodes)
+		.where(and(eq(userCodes.userId, userId), eq(userCodes.purpose, purpose)));
 };
 
 /** Normalizes a code typed or pasted into the six boxes. */
-export const normalizeCode = (value: string | null) => (value ?? '').replace(/\D/g, '').slice(0, CODE_LENGTH);
+export const normalizeCode = (value: string | null) =>
+	(value ?? '').replace(/\D/g, '').slice(0, CODE_LENGTH);
 
 export type CodeCheck = { ok: true; code: UserCode } | { ok: false; error: string };
 

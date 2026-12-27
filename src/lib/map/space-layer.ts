@@ -89,7 +89,8 @@ export function createSpaceLayer(id: string, mode: 'space' | 'atmosphere'): Cust
 		const shader = gl.createShader(type)!;
 		gl.shaderSource(shader, src);
 		gl.compileShader(shader);
-		if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? '');
+		if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+			throw new Error(gl.getShaderInfoLog(shader) ?? '');
 		return shader;
 	}
 

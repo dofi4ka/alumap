@@ -28,7 +28,9 @@
 	{#if open}
 		<div class="flex items-center justify-between px-5 pt-4 pb-2">
 			<h2 class="text-lg font-semibold">{title}</h2>
-			<button class="btn-ghost" onclick={() => dialog.close()} aria-label="Close"><X size={20} /></button>
+			<button class="btn-ghost" onclick={() => dialog.close()} aria-label="Close">
+				<X size={20} />
+			</button>
 		</div>
 		<div class="overflow-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 			{@render children()}

@@ -68,8 +68,8 @@
 		/>
 		{#if isManual}
 			<p class="mt-1.5 text-xs text-zinc-500">
-				Paste the company's website. Visitors will see a “DM me” button that opens a chat with you in
-				Telegram instead of a copied link.
+				Paste the company's website. Visitors will see a “DM me” button that opens a chat with you
+				in Telegram instead of a copied link.
 			</p>
 		{/if}
 	</div>

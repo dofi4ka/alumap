@@ -46,7 +46,11 @@
 
 	let { data, form }: PageProps = $props();
 	const p = $derived(data.profile);
-	const sourceLabel = { location: 'Your location', temporary: 'Temporary location', manual: 'Added by you' };
+	const sourceLabel = {
+		location: 'Your location',
+		temporary: 'Temporary location',
+		manual: 'Added by you'
+	};
 
 	let editingHeader = $state(false);
 	let editingExp = $state<number | null>(null);
@@ -127,7 +131,9 @@
 	{/if}
 
 	{#if form?.error && !editingHeader && !expModalOpen && !changingPassword && !changingEmail && !tempModalOpen && editingReferral === null}
-		<p class="error-box fixed inset-x-4 bottom-24 z-40 mx-auto max-w-md shadow-lg md:bottom-6">{form.error}</p>
+		<p class="error-box fixed inset-x-4 bottom-24 z-40 mx-auto max-w-md shadow-lg md:bottom-6">
+			{form.error}
+		</p>
 	{/if}
 
 	<!-- Header -->
@@ -181,7 +187,9 @@
 					>
 						<MapPin size={15} />{p.location.name}
 						{#if p.location.temporary}
-							<span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
+							<span
+								class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900"
+							>
 								temporarily until {formatDay(p.location.expiresAt!)}
 							</span>
 						{/if}
@@ -193,7 +201,12 @@
 			{#if p.telegramUsername || p.socialLinks.length}
 				<div class="mt-4 flex flex-wrap items-center gap-2">
 					{#if p.telegramUsername}
-						<a class="btn-primary py-2" href="https://t.me/{p.telegramUsername}" target="_blank" rel="noopener">
+						<a
+							class="btn-primary py-2"
+							href="https://t.me/{p.telegramUsername}"
+							target="_blank"
+							rel="noopener"
+						>
 							<Send size={16} />Telegram
 						</a>
 					{/if}
@@ -224,7 +237,8 @@
 						name="bio"
 						maxlength="3000"
 						placeholder="Tell about yourself: what you do, what you are interested in, how you can help others…"
-					>{p.bio ?? ''}</textarea>
+						>{p.bio ?? ''}</textarea
+					>
 					<FormActions onCancel={close} />
 				</form>
 			{/snippet}
@@ -240,7 +254,7 @@
 	{#if p.referrals.length || data.canEdit}
 		<Section title="Referrals" canEdit={data.canEdit} addMode>
 			{#snippet edit(close)}
-				<ReferralForm close={close} />
+				<ReferralForm {close} />
 			{/snippet}
 			{#if p.referrals.length === 0}
 				<p class="text-sm text-zinc-400">Add companies you can refer alumni to</p>
@@ -253,7 +267,8 @@
 							<div class="truncate font-semibold">{r.company}</div>
 							{#if data.canEdit && r.kind === 'link'}
 								<div class="text-xs text-zinc-500">
-									{r.copies} {r.copies === 1 ? 'person copied' : 'people copied'}
+									{r.copies}
+									{r.copies === 1 ? 'person copied' : 'people copied'}
 								</div>
 							{/if}
 						</div>
@@ -284,8 +299,10 @@
 								<button
 									class="btn-ghost"
 									onclick={() => (editingReferral = r.id)}
-									aria-label="Edit referral"><Pencil size={15} /></button
+									aria-label="Edit referral"
 								>
+									<Pencil size={15} />
+								</button>
 								<form method="POST" action="?/deleteReferral" use:enhance={submitThen()}>
 									<input type="hidden" name="id" value={r.id} />
 									<button
@@ -304,7 +321,10 @@
 		</Section>
 
 		<Modal
-			bind:open={() => editingReferral !== null && editedReferral !== null, (v) => !v && (editingReferral = null)}
+			bind:open={
+				() => editingReferral !== null && editedReferral !== null,
+				(v) => !v && (editingReferral = null)
+			}
 			title="Edit referral"
 		>
 			{#if editedReferral}
@@ -321,11 +341,17 @@
 		<Modal bind:open={() => true, (v) => !v && (openBadgeId = null)} title={openBadge.name}>
 			<div class="flex flex-col items-center gap-3 px-1 pt-1.5 pb-1 text-center">
 				<BadgeIcon svg={openBadge.svg} rarity={openBadge.rarity} size={96} {locked} />
-				<span class="text-xs font-semibold tracking-wide text-zinc-500 uppercase">{openBadge.rarity}</span>
+				<span class="text-xs font-semibold tracking-wide text-zinc-500 uppercase">
+					{openBadge.rarity}
+				</span>
 				<p class="text-zinc-700">{openBadge.description}</p>
 				{#if openBadge.earnedAt}
 					<p class="text-sm text-brand-700">
-						Unlocked {new Date(openBadge.earnedAt).toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' })}
+						Unlocked {new Date(openBadge.earnedAt).toLocaleDateString('en', {
+							day: 'numeric',
+							month: 'long',
+							year: 'numeric'
+						})}
 					</p>
 				{:else if openBadge.progress}
 					<div class="w-full max-w-xs">
@@ -335,7 +361,9 @@
 								style="width:{(100 * openBadge.progress.current) / openBadge.progress.target}%"
 							></div>
 						</div>
-						<p class="mt-1 text-sm text-zinc-500">{openBadge.progress.current} of {openBadge.progress.target}</p>
+						<p class="mt-1 text-sm text-zinc-500">
+							{openBadge.progress.current} of {openBadge.progress.target}
+						</p>
 					</div>
 				{:else}
 					<p class="text-sm text-zinc-400">Not unlocked yet</p>
@@ -375,8 +403,8 @@
 						</p>
 					{:else}
 						<p class="mt-1 text-sm text-zinc-500">
-							Travelling or staying elsewhere for a while? Set a temporary city without changing your home
-							location.
+							Travelling or staying elsewhere for a while? Set a temporary city without changing
+							your home location.
 						</p>
 					{/if}
 				</div>
@@ -387,7 +415,11 @@
 						</button>
 						{#if p.temporaryLocation}
 							<form method="POST" action="?/clearTemporaryLocation" use:enhance={submitThen()}>
-								<button class="btn-ghost text-zinc-500" title="Clear temporary location" aria-label="Clear temporary location">
+								<button
+									class="btn-ghost text-zinc-500"
+									title="Clear temporary location"
+									aria-label="Clear temporary location"
+								>
 									<X size={18} />
 								</button>
 							</form>
@@ -415,23 +447,28 @@
 				{#each data.experiences as exp (exp.id)}
 					<li class="py-3 first:pt-0 last:pb-0">
 						<div class="flex gap-3">
-							<div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-500">
+							<div
+								class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-500"
+							>
 								<Briefcase size={20} />
 							</div>
 							<div class="min-w-0 flex-1">
 								<div class="font-semibold">{exp.title}</div>
 								<div class="text-sm text-zinc-700">
-									{[exp.organization, exp.employmentType && employmentTypes[exp.employmentType]].filter(Boolean).join(' - ')}
+									{[exp.organization, exp.employmentType && employmentTypes[exp.employmentType]]
+										.filter(Boolean)
+										.join(' - ')}
 								</div>
 								<div class="text-sm text-zinc-500">
-									{formatMonth(exp.startDate)} – {exp.endDate ? formatMonth(exp.endDate) : 'Present'} - {formatDuration(
-										exp.startDate,
-										exp.endDate
-									)}
+									{formatMonth(exp.startDate)} – {exp.endDate
+										? formatMonth(exp.endDate)
+										: 'Present'} - {formatDuration(exp.startDate, exp.endDate)}
 								</div>
 								{#if exp.location || exp.locationType}
 									<div class="text-sm text-zinc-500">
-										{[exp.location, exp.locationType && locationTypes[exp.locationType]].filter(Boolean).join(' - ')}
+										{[exp.location, exp.locationType && locationTypes[exp.locationType]]
+											.filter(Boolean)
+											.join(' - ')}
 									</div>
 								{/if}
 								{#if exp.description}
@@ -443,8 +480,10 @@
 									<button
 										class="btn-ghost"
 										onclick={() => ((editingExp = exp.id), (expModalOpen = true))}
-										aria-label="Edit"><Pencil size={15} /></button
+										aria-label="Edit"
 									>
+										<Pencil size={15} />
+									</button>
 									<form method="POST" action="?/deleteExperience" use:enhance={submitThen()}>
 										<input type="hidden" name="id" value={exp.id} />
 										<button
@@ -477,24 +516,46 @@
 					<span class="chip">
 						{skill}
 						{#if data.canEdit}
-							<form method="POST" action="?/removeSkill" use:enhance={submitThen()} class="contents">
+							<form
+								method="POST"
+								action="?/removeSkill"
+								use:enhance={submitThen()}
+								class="contents"
+							>
 								<input type="hidden" name="name" value={skill} />
-								<button class="-mr-1 rounded-full p-0.5 hover:bg-brand-100" aria-label="Remove {skill}"><X size={13} /></button>
+								<button
+									class="-mr-1 rounded-full p-0.5 hover:bg-brand-100"
+									aria-label="Remove {skill}"
+								>
+									<X size={13} />
+								</button>
 							</form>
 						{/if}
 					</span>
 				{/each}
-				{#if data.skills.length === 0 && !data.canEdit}<p class="text-sm text-zinc-400">No skills yet</p>{/if}
+				{#if data.skills.length === 0 && !data.canEdit}<p class="text-sm text-zinc-400">
+						No skills yet
+					</p>{/if}
 			</div>
 			{#if data.canEdit}
-				<form method="POST" action="?/addSkill" class="mt-3 flex gap-2" use:enhance={submitThen(() => (skillInput = ''))}>
-					<input class="input" name="name" bind:value={skillInput} placeholder="Add a skill, e.g. Kubernetes" maxlength="40" />
+				<form
+					method="POST"
+					action="?/addSkill"
+					class="mt-3 flex gap-2"
+					use:enhance={submitThen(() => (skillInput = ''))}
+				>
+					<input
+						class="input"
+						name="name"
+						bind:value={skillInput}
+						placeholder="Add a skill, e.g. Kubernetes"
+						maxlength="40"
+					/>
 					<button class="btn-secondary" disabled={!skillInput.trim()}>Add</button>
 				</form>
 			{/if}
 		</Section>
 	{/if}
-
 
 	{#if data.isSelf}
 		<Section title="Cities you follow">
@@ -503,23 +564,39 @@
 			</p>
 			<ul class="mt-4 space-y-2">
 				{#each data.follows as city (city.id)}
-					<li class="flex items-center gap-3 rounded-xl border border-zinc-200 px-3 py-2.5 {city.enabled ? '' : 'opacity-60'}">
+					<li
+						class="flex items-center gap-3 rounded-xl border border-zinc-200 px-3 py-2.5 {city.enabled
+							? ''
+							: 'opacity-60'}"
+					>
 						<div class="min-w-0 flex-1">
 							<p class="truncate text-sm font-medium">{city.name}</p>
 							<p class="text-xs text-zinc-500">{sourceLabel[city.source]}</p>
 						</div>
-						<form method="POST" action="?/toggleFollowCity" use:enhance={submitThen()} class="contents">
+						<form
+							method="POST"
+							action="?/toggleFollowCity"
+							use:enhance={submitThen()}
+							class="contents"
+						>
 							<input type="hidden" name="id" value={city.id} />
 							<button
 								class="btn-ghost shrink-0"
-								title={city.enabled ? 'Mute notifications for this city' : 'Unmute notifications for this city'}
+								title={city.enabled
+									? 'Mute notifications for this city'
+									: 'Unmute notifications for this city'}
 								aria-label={city.enabled ? 'Mute {city.name}' : 'Unmute {city.name}'}
 							>
 								{#if city.enabled}<Bell size={17} />{:else}<BellOff size={17} />{/if}
 							</button>
 						</form>
 						{#if city.source === 'manual'}
-							<form method="POST" action="?/removeFollowCity" use:enhance={submitThen()} class="contents">
+							<form
+								method="POST"
+								action="?/removeFollowCity"
+								use:enhance={submitThen()}
+								class="contents"
+							>
 								<input type="hidden" name="id" value={city.id} />
 								<button class="btn-ghost shrink-0 text-zinc-400" aria-label="Remove {city.name}">
 									<X size={16} />
@@ -528,17 +605,26 @@
 						{/if}
 					</li>
 				{:else}
-					<li class="rounded-xl border border-dashed border-zinc-200 px-3 py-4 text-sm text-zinc-400">
+					<li
+						class="rounded-xl border border-dashed border-zinc-200 px-3 py-4 text-sm text-zinc-400"
+					>
 						No cities yet — add your current city or any city you care about.
 					</li>
 				{/each}
 			</ul>
-			<form method="POST" action="?/addFollowCity" use:enhance={submitThen()} class="mt-4 space-y-2">
+			<form
+				method="POST"
+				action="?/addFollowCity"
+				use:enhance={submitThen()}
+				class="mt-4 space-y-2"
+			>
 				<CityPicker placeholder="Add a city, e.g. Kazan" />
 				<button class="btn-secondary w-full"><Plus size={16} />Follow city</button>
 			</form>
 			{#if !p.isApproved}
-				<p class="mt-3 text-xs text-zinc-400">Notifications start after your account is approved.</p>
+				<p class="mt-3 text-xs text-zinc-400">
+					Notifications start after your account is approved.
+				</p>
 			{/if}
 		</Section>
 	{/if}
@@ -548,7 +634,9 @@
 		<Section title="Account">
 			<div class="space-y-6">
 				<div>
-					<h3 class="mb-2 text-xs font-semibold tracking-wide text-zinc-400 uppercase">Email & status</h3>
+					<h3 class="mb-2 text-xs font-semibold tracking-wide text-zinc-400 uppercase">
+						Email & status
+					</h3>
 					<div class="divide-y divide-zinc-100 rounded-xl border border-zinc-200">
 						{#if p.email}
 							<div class="flex items-center justify-between gap-4 px-3 py-3">
@@ -557,7 +645,10 @@
 									<p class="truncate text-sm text-zinc-500">{p.email}</p>
 								</div>
 								{#if data.isSelf}
-									<button class="btn-secondary shrink-0 py-1.5" onclick={() => (changingEmail = true)}>
+									<button
+										class="btn-secondary shrink-0 py-1.5"
+										onclick={() => (changingEmail = true)}
+									>
 										Change
 									</button>
 								{/if}
@@ -570,12 +661,16 @@
 									<p class="text-sm text-zinc-500">Not verified — you are an IU Friend</p>
 								{:else}
 									<p class="truncate text-sm text-brand-700">
-										{iuStatusLabel(p.status, p.graduationYear)} · Verified{p.ssoEmail ? ` · ${p.ssoEmail}` : ''}
+										{iuStatusLabel(p.status, p.graduationYear)} · Verified{p.ssoEmail
+											? ` · ${p.ssoEmail}`
+											: ''}
 									</p>
 								{/if}
 							</div>
 							{#if p.status === 'friend' && data.isSelf}
-								<a class="btn-secondary shrink-0 py-1.5" href="/register/alumni">IU Alumni Verification</a>
+								<a class="btn-secondary shrink-0 py-1.5" href="/register/alumni">
+									IU Alumni Verification
+								</a>
 							{/if}
 						</div>
 						{#if p.status !== 'friend' && p.graduationYear}
@@ -592,13 +687,17 @@
 						<p class="text-sm text-brand-700">Password changed</p>
 					{/if}
 					<div>
-						<h3 class="mb-2 text-xs font-semibold tracking-wide text-zinc-400 uppercase">Security</h3>
+						<h3 class="mb-2 text-xs font-semibold tracking-wide text-zinc-400 uppercase">
+							Security
+						</h3>
 						<div class="grid gap-2 sm:grid-cols-2">
 							<button
 								class="flex items-center gap-3 rounded-xl border border-zinc-200 p-3 text-left hover:bg-zinc-50"
 								onclick={() => (changingPassword = true)}
 							>
-								<span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600">
+								<span
+									class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600"
+								>
 									<KeyRound size={17} />
 								</span>
 								<span>
@@ -607,8 +706,12 @@
 								</span>
 							</button>
 							<form method="POST" action="/logout" class="contents">
-								<button class="flex items-center gap-3 rounded-xl border border-red-100 bg-red-50/40 p-3 text-left hover:bg-red-50">
-									<span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-700">
+								<button
+									class="flex items-center gap-3 rounded-xl border border-red-100 bg-red-50/40 p-3 text-left hover:bg-red-50"
+								>
+									<span
+										class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-700"
+									>
 										<LogOut size={17} />
 									</span>
 									<span>
@@ -621,8 +724,12 @@
 					</div>
 
 					<div>
-						<h3 class="mb-2 text-xs font-semibold tracking-wide text-zinc-400 uppercase">Telegram</h3>
-						<div class="flex items-center justify-between gap-4 rounded-xl border border-zinc-200 px-3 py-3">
+						<h3 class="mb-2 text-xs font-semibold tracking-wide text-zinc-400 uppercase">
+							Telegram
+						</h3>
+						<div
+							class="flex items-center justify-between gap-4 rounded-xl border border-zinc-200 px-3 py-3"
+						>
 							<div class="min-w-0">
 								<p class="text-sm font-medium">Telegram account</p>
 								<p class="truncate text-sm text-zinc-500">
@@ -647,7 +754,9 @@
 							{/if}
 						</div>
 						{#if !data.botEnabled}
-							<p class="mt-1 text-xs text-zinc-400">Telegram login is not configured on this server.</p>
+							<p class="mt-1 text-xs text-zinc-400">
+								Telegram login is not configured on this server.
+							</p>
 						{/if}
 					</div>
 				{/if}
@@ -694,7 +803,12 @@
 
 		<!-- Edit profile -->
 		<Modal bind:open={editingHeader} title="Edit profile">
-			<form method="POST" action="?/basic" use:enhance={submitThen(() => (editingHeader = false))} class="space-y-3">
+			<form
+				method="POST"
+				action="?/basic"
+				use:enhance={submitThen(() => (editingHeader = false))}
+				class="space-y-3"
+			>
 				<input type="hidden" name="socialsEdited" value="1" />
 				<div class="grid grid-cols-2 gap-3">
 					<div>
@@ -744,16 +858,20 @@
 					placeholder="Where do you live?"
 				/>
 				<p class="text-xs text-zinc-500">
-					Everyone who adds a city is shown on the map. Only the city is shared, never your exact location.
-					Use the temporary location above when travelling.
+					Everyone who adds a city is shown on the map. Only the city is shared, never your exact
+					location. Use the temporary location above when travelling.
 				</p>
 
 				<h3 class="pt-3 font-semibold">Social links</h3>
 				<div class="space-y-2">
 					{#each socials as _, i (i)}
 						<div class="flex items-center gap-2">
-							<span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600">
-								{#if socials[i]}<SocialIcon url={socials[i]} size={18} />{:else}<Link2 size={16} />{/if}
+							<span
+								class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600"
+							>
+								{#if socials[i]}<SocialIcon url={socials[i]} size={18} />{:else}<Link2
+										size={16}
+									/>{/if}
 							</span>
 							<input
 								class="input"
@@ -790,7 +908,12 @@
 				use:enhance={submitThen(() => (changingPassword = false))}
 				class="space-y-3"
 			>
-				<PasswordInput name="currentPassword" placeholder="Current password" autocomplete="current-password" required />
+				<PasswordInput
+					name="currentPassword"
+					placeholder="Current password"
+					autocomplete="current-password"
+					required
+				/>
 				<PasswordInput
 					name="newPassword"
 					placeholder="New password (8+ characters)"

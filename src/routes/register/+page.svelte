@@ -41,12 +41,16 @@
 			<input type="hidden" name="email" value={form.email} />
 			<CodeInput autofocus />
 			{#if form.error}<p class="error-box">{form.error}</p>{/if}
-			{#if 'resent' in form && form.resent}<p class="text-center text-sm text-brand-700">New code sent</p>{/if}
+			{#if 'resent' in form && form.resent}<p class="text-center text-sm text-brand-700">
+					New code sent
+				</p>{/if}
 			<button class="btn-primary w-full" disabled={pending}>Confirm</button>
 		</form>
 		<form method="POST" action="?/resend" class="mt-3 text-center" use:enhance={submit}>
 			<input type="hidden" name="email" value={form.email} />
-			<button class="text-sm text-zinc-500 hover:text-zinc-800" disabled={pending}>Send the code again</button>
+			<button class="text-sm text-zinc-500 hover:text-zinc-800" disabled={pending}>
+				Send the code again
+			</button>
 		</form>
 	</AuthShell>
 {:else}
@@ -55,7 +59,9 @@
 		subtitle="Alumap is the map of Innopolis University alumni and their friends"
 	>
 		<div class="mb-5 flex items-center gap-2 text-xs font-medium text-zinc-500">
-			<span class="flex size-5 items-center justify-center rounded-full bg-brand-500 text-white">1</span>
+			<span class="flex size-5 items-center justify-center rounded-full bg-brand-500 text-white">
+				1
+			</span>
 			Personal email
 			<span class="h-px flex-1 bg-zinc-200"></span>
 			<span class="flex size-5 items-center justify-center rounded-full bg-zinc-100">2</span>
@@ -74,8 +80,8 @@
 			/>
 			{#if usesInnopolisEmail}
 				<p class="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
-					This looks like your Innopolis address. Please use a personal email (Gmail, Yandex, etc.) — you
-					will add and verify your @innopolis.university email in step 2.
+					This looks like your Innopolis address. Please use a personal email (Gmail, Yandex, etc.)
+					— you will add and verify your @innopolis.university email in step 2.
 				</p>
 			{/if}
 			<div class="grid grid-cols-2 gap-3">
@@ -115,7 +121,12 @@
 		</form>
 
 		<p class="mt-6 text-center text-sm text-zinc-500">
-			Already have an account? <a href="/login" class="font-semibold text-brand-600 hover:underline">Log in</a>
+			Already have an account? <a
+				href="/login"
+				class="font-semibold text-brand-600 hover:underline"
+			>
+				Log in
+			</a>
 		</p>
 	</AuthShell>
 {/if}

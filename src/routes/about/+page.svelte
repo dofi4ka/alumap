@@ -15,5 +15,6 @@
 </div>
 
 {#if data.about.content}
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -- sanitized on the server -->
 	<div class="rich-text leading-relaxed text-zinc-800">{@html data.about.content}</div>
 {/if}
