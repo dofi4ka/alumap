@@ -18,7 +18,7 @@
 	const BRAND = '#40ba21';
 	const ICON_PX = 48; // css pixels
 	const RATIO = 2;
-	const CLUSTER_MAX_ZOOM = 18;
+	const CLUSTER_MAX_ZOOM = 16;
 
 	// ---------- icons ----------
 
@@ -172,7 +172,11 @@
 					number,
 					number
 				];
-				map.easeTo({ center: coords, zoom: await source.getClusterExpansionZoom(clusterId) });
+				map.easeTo({
+					center: coords,
+					zoom: await source.getClusterExpansionZoom(clusterId),
+					duration: 200
+				});
 			});
 
 			map.on('click', 'points', (e) => {

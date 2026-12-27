@@ -3,6 +3,7 @@ import { populationAt } from './cities.ts';
 
 const DENSITY = 2500; // people per km², assumed for every city
 const DEFAULT_POPULATION = 20_000;
+const SPREAD_FACTOR = 0.2; // fraction of the city radius people are spread over
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const KM_PER_DEG = 111.32;
 
@@ -30,8 +31,8 @@ export function scatterInCities<T extends Located>(
 	return [...groups.values()].flatMap((group) => {
 		const { lat, lng } = group[0];
 		const population = populationAt(lat, lng) ?? DEFAULT_POPULATION;
-		// cities are not circles, so keep people close to the center: 8% of the city radius
-		const radiusKm = 0.08 * Math.sqrt(population / DENSITY / Math.PI);
+		// cities are not circles, so keep people close to the center
+		const radiusKm = SPREAD_FACTOR * Math.sqrt(population / DENSITY / Math.PI);
 		const members = group.toSorted((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 		const n = members.length;
 		const rand = random(`${lat},${lng}|${members.map((m) => m.key).join(',')}`);

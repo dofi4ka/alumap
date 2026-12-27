@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { distanceKm } from './geo.ts';
 import { scatterInCities } from './scatter.ts';
 
-const innopolis = { lat: 55.753686, lng: 48.743306 };
+const innopolis = { lat: 55.752637, lng: 48.74415 };
 const kazan = { lat: 55.7908, lng: 49.1144 };
 
 const items = [
