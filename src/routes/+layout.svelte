@@ -60,7 +60,7 @@
 	// lazily on the first map visit and hide it while another tab is active.
 	let GlobeMap = $state<Component<{ center: [number, number]; zoom: number }>>();
 	let mapRequested = $state(false);
-	let mapCenter = $state<[number, number]>([48.74, 55.75]);
+	let mapCenter = $state<[number, number]>([48.74415, 55.752637]);
 	let mapZoom = $state(1.8);
 
 	$effect(() => {
@@ -71,7 +71,7 @@
 			const v = parseFloat(params.get(key) ?? '');
 			return Number.isFinite(v) ? v : fallback;
 		};
-		mapCenter = [num('lng', 48.74), num('lat', 55.75)];
+		mapCenter = [num('lng', 48.74415), num('lat', 55.752637)];
 		mapZoom = num('zoom', window.innerWidth < 640 ? 1.1 : 1.8);
 		void import('#lib/components/GlobeMap.svelte').then((m) => {
 			GlobeMap = m.default;

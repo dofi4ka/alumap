@@ -16,8 +16,8 @@ const extraCities: City[] = [
 		name: 'Innopolis',
 		admin: 'Tatarstan',
 		country: 'Russia',
-		lat: 55.753686,
-		lng: 48.743306,
+		lat: 55.752637,
+		lng: 48.74415,
 		population: 5_000,
 		priority: 5_000_000
 	}

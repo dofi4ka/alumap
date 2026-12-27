@@ -19,7 +19,7 @@ const sql = postgres(process.env.DATABASE_URL);
 
 /** [city, lat, lng, how many users] — coordinates exactly as in assets/cities.csv (population lookup), — 20 in Russia (10 of them in Kazan/Innopolis), 20 abroad */
 const places = [
-	['Innopolis, Russia', 55.753686, 48.743306, 5],
+	['Innopolis, Russia', 55.752637, 48.74415, 5],
 	['Kazan, Russia', 55.7908, 49.1144, 5],
 	['Moscow, Russia', 55.7506, 37.6175, 3],
 	['Saint Petersburg, Russia', 59.95, 30.3167, 2],

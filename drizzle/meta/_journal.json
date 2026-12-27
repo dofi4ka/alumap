@@ -29,6 +29,13 @@
       "when": 1794829580561,
       "tag": "0003_spotty_mentor",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794835000000,
+      "tag": "0004_innopolis_coordinates",
+      "breakpoints": true
     }
   ]
 }

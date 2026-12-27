@@ -8,8 +8,8 @@ describe('searchCities', () => {
 			name: 'Innopolis',
 			country: 'Russia',
 			population: 5000,
-			lat: 55.753686,
-			lng: 48.743306
+			lat: 55.752637,
+			lng: 48.74415
 		});
 	});
 
@@ -53,7 +53,7 @@ describe('populationAt', () => {
 describe('nearestCity', () => {
 	it('finds the closest dataset city', () => {
 		expect(nearestCity(55.7908, 49.1144).name).toBe('Kazan');
-		expect(nearestCity(55.753686, 48.743306).name).toBe('Innopolis');
+		expect(nearestCity(55.752637, 48.74415).name).toBe('Innopolis');
 		expect(nearestCity(55.7558, 37.6173).name).toBe('Moscow');
 	});
 });
