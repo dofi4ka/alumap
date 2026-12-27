@@ -6,6 +6,7 @@
 	import Avatar from '#lib/components/Avatar.svelte';
 	import NotificationsBell from '#lib/components/NotificationsBell.svelte';
 	import { hapticTap, setupMiniApp, syncBackButton } from '#lib/telegram/miniapp.ts';
+	import type { Component } from 'svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
@@ -52,6 +53,29 @@
 	// Keep the native Telegram header button in sync with SvelteKit navigation.
 	$effect(() => {
 		syncBackButton(page.url.pathname);
+	});
+
+	// Map tab keeps its WebGL canvas alive: maplibre loses the context when its
+	// canvas is removed, so instead of unmounting it on tab switches, mount it
+	// lazily on the first map visit and hide it while another tab is active.
+	let GlobeMap = $state<Component<{ center: [number, number]; zoom: number }>>();
+	let mapRequested = $state(false);
+	let mapCenter = $state<[number, number]>([48.74, 55.75]);
+	let mapZoom = $state(1.8);
+
+	$effect(() => {
+		if (!isMap || mapRequested) return;
+		mapRequested = true;
+		const params = page.url.searchParams;
+		const num = (key: string, fallback: number) => {
+			const v = parseFloat(params.get(key) ?? '');
+			return Number.isFinite(v) ? v : fallback;
+		};
+		mapCenter = [num('lng', 48.74), num('lat', 55.75)];
+		mapZoom = num('zoom', window.innerWidth < 640 ? 1.1 : 1.8);
+		void import('#lib/components/GlobeMap.svelte').then((m) => {
+			GlobeMap = m.default;
+		});
 	});
 </script>
 
@@ -149,6 +173,19 @@
 			</div>
 		</nav>
 	{/if}
+{/if}
+
+{#if GlobeMap}
+	<div
+		class="fixed inset-x-0 top-14 bottom-[calc(4rem+var(--tg-inset-bottom))] md:bottom-0 {isMap
+			? ''
+			: 'invisible'}"
+		style="top: var(--app-header-height);"
+		aria-hidden={!isMap}
+		inert={!isMap}
+	>
+		<GlobeMap center={mapCenter} zoom={mapZoom} />
+	</div>
 {/if}
 
 {#if isMap}
