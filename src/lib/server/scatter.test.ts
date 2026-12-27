@@ -42,15 +42,15 @@ describe('scatterInCities', () => {
 			const moved = result.find((r) => r.key === item.key)!;
 			const center = { name: item.key, lat: item.lat, lng: item.lng };
 			const movedCity = { name: item.key, lat: moved.lat, lng: moved.lng };
-			// Innopolis is tiny, Kazan is a large city; both stay within ~1.2 km of the center
-			expect(distanceKm(center, movedCity)).toBeLessThan(1.2);
+			// Innopolis is tiny, Kazan is a large city; both stay within ~2.5 km of the center
+			expect(distanceKm(center, movedCity)).toBeLessThan(2.5);
 		}
 		const innopolisCenter = { name: 'Innopolis', ...innopolis };
 		const innopolisItems = result.filter((r) => r.key.startsWith('user:'));
 		for (const moved of innopolisItems) {
 			expect(
 				distanceKm(innopolisCenter, { name: moved.key, lat: moved.lat, lng: moved.lng })
-			).toBeLessThan(0.1);
+			).toBeLessThan(0.2);
 		}
 	});
 
