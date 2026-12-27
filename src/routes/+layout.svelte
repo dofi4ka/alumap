@@ -80,7 +80,7 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" type="image/png" href="/favicon.png" />
+	<link rel="icon" href="/favicon.ico" sizes="any" />
 	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 	<title>Alumap</title>
 	<meta name="theme-color" content="#ffffff" />
@@ -98,7 +98,7 @@
 				class="mr-4 flex items-center gap-2 text-lg font-bold tracking-tight"
 				onclick={hapticTap}
 			>
-				<img src="/favicon.png" alt="" class="size-6" /><span class="max-sm:hidden">Alumap</span>
+				<img src="/favicon.ico" alt="" class="size-6" /><span class="max-sm:hidden">Alumap</span>
 			</a>
 			{#if fullAccess}
 				<nav class="hidden items-center gap-1 md:flex">
