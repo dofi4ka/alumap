@@ -6,6 +6,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/dofi4ka/alumap/actions/workflows/ci.yml"><img src="https://github.com/dofi4ka/alumap/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+</p>
+
+<p align="center">
   <a href="https://iu.alumap.ru"><b>Open Alumap →</b></a>
 </p>
 
@@ -17,7 +21,7 @@
 
 ## What is Alumap?
 
-Alumap is a web app and a Telegram Mini App that puts the Innopolis University community on a world map. Every alumnus pins the city they live in, so the map answers the question *"who is around?"* — for a coffee in Kazan, a meetup in Berlin, or a referral at a company you want to join.
+Alumap is a web app and a Telegram Mini App that puts the Innopolis University community on a world map. Every alumnus pins the city they live in, so the map answers the question _"who is around?"_ — for a coffee in Kazan, a meetup in Berlin, or a referral at a company you want to join.
 
 It is made for three kinds of people:
 
@@ -49,7 +53,7 @@ Projects are where the community builds things together — mentorship programs,
 
 ### 🏅 Collect badges
 
-Alumap quietly celebrates participation with bronze, silver and gold badges: *Innopolis OG*, *Profile Pro*, *Pioneer*, *Networker*, *Rainmaker* and more. Locked badges show your progress, so there is always a next step.
+Alumap quietly celebrates participation with bronze, silver and gold badges: _Innopolis OG_, _Profile Pro_, _Pioneer_, _Networker_, _Rainmaker_ and more. Locked badges show your progress, so there is always a next step.
 
 ### 🔔 Never miss a neighbor
 
@@ -66,3 +70,28 @@ Alumap lives inside Telegram too. Connect your Telegram account once from your p
 - **Data:** PostgreSQL with Drizzle ORM and automatic migrations
 - **Telegram:** grammY bot and Mini App, sharing the same account and sessions
 - **Deploy:** a single Docker Compose stack — Node server + PostgreSQL
+
+## Development
+
+Requires Node.js 24+ and pnpm 10 (`corepack enable` enables it).
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Copy `.env.example` to `.env` for local configuration, and start PostgreSQL with `docker compose up -d db`.
+
+### Quality checks
+
+CI runs the same checks on every pull request. Run them locally before pushing:
+
+```bash
+pnpm check         # Svelte and TypeScript type checking
+pnpm lint          # ESLint
+pnpm format:check  # Prettier (use `pnpm format` to fix)
+pnpm test:coverage # Vitest with coverage thresholds
+pnpm build         # production build
+```
+
+Unit tests live next to the code as `*.test.ts` and use [Vitest](https://vitest.dev/). Coverage is collected for the shared pure logic under `src/lib`.
